@@ -1,0 +1,11 @@
+
+{
+  "model": "qwen3-0.6b-q4_k_m.gguf",
+  "size_mb": 484,
+  "ram_needed_mb": 800,
+  "context": 2048,
+  "threads": 4,
+  "backend": "llama.cpp via JNI - cactus / LLMFarm",
+  "path": "/data/data/com.xalapa.gateboxlauncher/files/qwen3-0.6b-q4_k_m.gguf",
+  "why": "Perfecto para Moto One Zoom 4GB. 484MB deja 2GB libres para Live2D y cámara. Multilingüe, bueno en español cervantino y xalapeño directo."
+}
