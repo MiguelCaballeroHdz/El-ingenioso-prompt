@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sprint 0.6: tema propio, mismo fondo negro que usaba el tema de plataforma. -->
+    <style name="GateboxLauncherTheme" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">@color/negro_fondo</item>
+    </style>
+</resources>

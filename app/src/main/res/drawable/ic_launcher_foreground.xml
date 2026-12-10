@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sprint 0.6: icono vectorial simple, un libro abierto (las dos páginas en dorado
+         y el lomo en negro). Sin archivos binarios: el conector no puede subir PNG. -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M18,30 L50,22 L50,82 L18,74 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M58,22 L90,30 L90,74 L58,82 Z" />
+    <path
+        android:strokeColor="#0A0A0A"
+        android:strokeWidth="4"
+        android:pathData="M54,22 L54,82" />
+</vector>
