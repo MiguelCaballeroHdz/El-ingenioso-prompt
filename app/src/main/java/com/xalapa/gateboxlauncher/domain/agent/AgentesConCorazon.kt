@@ -49,7 +49,14 @@ interface AgentePersonalidad { suspend fun razonar(pregunta: String, contexto: L
 interface AgenteBuscador { suspend fun buscar(q: String): String; val corazon: Corazon }
 interface AgenteRevisor { fun revisar(texto: String): Boolean; val corazon: Corazon }
 interface AgenteAprobador { fun aprobar(texto: String, personaje: String): Boolean; val corazon: Corazon }
-enum class Estado { IDLE, ESCUCHANDO, HABLANDO, EMOCIONADO, DURMIENDO, DISOLVIENDO }
+/**
+ * Sprint 1 — Gestos del V2 §5: los 5 gestos definidos + IDLE como base
+ * (respira + parpadea). Sustituye al set viejo (HABLANDO, EMOCIONADO,
+ * DISOLVIENDO): HABLANDO es ahora CONTESTANDO; EMOCIONADO no está en el V2;
+ * DISOLVIENDO (disolución tipo Mist) es un efecto de transición, no un
+ * gesto, y queda para un slice de pulido cuando exista modelo Live2D real.
+ */
+enum class Estado { IDLE, ESCUCHANDO, GUARDANDO, PENSANDO, CONTESTANDO, DURMIENDO }
 interface AgenteAnimador { fun cambiar(e: Estado); fun setPersonaje(p: String); val corazon: Corazon }
 
 class Orquestador(
