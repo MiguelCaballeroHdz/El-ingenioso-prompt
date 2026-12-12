@@ -35,3 +35,7 @@ google-services.json
 # Pesos de modelos cara+voz: NO van en git (63 MB). Se descargan de la
 # fuente oficial con hash fijado: scripts/descargar-modelos.*
 app/src/main/assets/modelos/*.onnx
+
+# Sprint 3: modelo Vosk es y GGUF de Qwen fuera de git (39 MB + 639 MB).
+app/src/main/assets/modelos/vosk-model-small-es-0.42/
+modelos-locales/

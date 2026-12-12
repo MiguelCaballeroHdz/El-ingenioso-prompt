@@ -30,6 +30,7 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
+
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
   la PC de Miguel.
@@ -63,18 +64,32 @@ primero y lo financia.
   `LICENCIAS-MODELOS.md`. Detalle y guía en
   `INTEGRACION-MODELOS-CARA-VOZ.md`. Sin build confirmado ni prueba en
   POCO: reconocimiento real y calibración quedan pendientes de Miguel.
+- Sprint 3 Qwen + Vosk + texto avanzado (2026-12-11, rama
+  `sprint-3-qwen-vosk-texto` apilada sobre el PR #5, sin fusionar):
+  entrada de texto siempre disponible, voz a texto local con Vosk
+  español small-es-0.42 (Apache 2.0, hash fijado, fuera de git),
+  núcleo de conversación puro con doble prompt y fail-closed
+  (escribir/hablar no concede identidad; invitado nunca pide contexto
+  del Maestro), gestos ESCUCHANDO/PENSANDO/CONTESTANDO reales y estado
+  honesto de modelos en pantalla. **El motor nativo de Qwen aún no
+  corre**: responde sin simular; runtime por decidir con opciones
+  numeradas. Corrección: el GGUF oficial de Qwen solo es Q8_0
+  (639 MB, hash verificado); el Q4_K_M de 484 MB no existe en la
+  fuente oficial. Detalle y guía en `SPRINT-3-QWEN-VOSK-TEXTO.md`.
+  Sin build confirmado ni prueba en POCO.
 - Avatares en pausa: primero código.
 
 ## Siguiente paso
 
-Miguel ya eligió la opción 1 (SFace + WeSpeaker, Ruta A) y la
-integración está en la rama `integracion-sface-wespeaker`. Sigue:
-revisión del agente principal, bajar los pesos con el script en su PC,
-build, fusión en orden #1 → #2 → #3 → #4 → integración, y calibración
-de umbrales en el POCO con modo medición (dueño e impostores adultos
-con consentimiento, solo puntajes) para cerrar el reconocimiento real
-del Sprint 2. Después, **Sprint 3: Qwen 0.6B + Vosk + entrada de
-texto** siempre disponible (V2 §14).
+Miguel autorizó avanzar el Sprint 3 mientras prueba/fusiona la
+cadena anterior; quedó en la rama `sprint-3-qwen-vosk-texto` (sexto
+en la fila). Sigue: revisión del agente principal; build en la PC de
+Miguel tras correr el script de modelos (ahora baja también Vosk y
+Qwen); fusión en orden #1 → #2 → #3 → #4 → #5 → Sprint 3;
+calibración de umbrales cara/voz en el POCO; prueba de texto y de
+Vosk en español en el POCO; y **decisión de runtime de Qwen** entre
+las opciones de `SPRINT-3-QWEN-VOSK-TEXTO.md` para enchufar el motor
+nativo. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -88,6 +103,11 @@ texto** siempre disponible (V2 §14).
   aquí con datos y margen antes de fijarlos; sin calibrar, los
   provisionales (0.363/0.50) no son garantía.
 - Revisar el borrador de personalidad Quijote.
+- Elegir runtime de Qwen (opciones numeradas en
+  `SPRINT-3-QWEN-VOSK-TEXTO.md`): llama.cpp JNI propio (recomendado),
+  Llamatik, cuantizar a Q4_K_M, o esperar. Sin esa decisión la app
+  conversa por texto/voz pero responde honesto que el modelo local
+  aún no está activo; no simula.
 
 ## Reglas propias del proyecto
 
@@ -240,6 +260,43 @@ Formato de cada reporte:
   de tamaño exacto en la app (hash en el script); umbrales
   provisionales 0.363/0.50 y consistencia cara 0.50/voz 0.60; voz
   neta estimada por ventanas RMS; modo medición sin sesión.
+
+### 2026-12-11 — segundo agente (Takamura) — Sprint 3 Qwen+Vosk+texto
+- Hecho: Miguel autorizó avanzar el Sprint 3 mientras prueba/fusiona
+  la cadena anterior. Rama `sprint-3-qwen-vosk-texto` apilada sobre
+  `integracion-sface-wespeaker` (PR #5), sexto en la fila, sin
+  fusionar. Candado puesto al empezar y retirado al cerrar. Entrada
+  de texto siempre disponible en el launcher, voz a texto local con
+  Vosk español small-es-0.42 (librería 0.3.75 + JNA, modelo fuera de
+  git con SHA-256 fijado y uuid para StorageService), núcleo de
+  conversación puro (doble prompt ChatML /no_think, saneamiento de
+  tokens de control, revisor anti-fuga, tubería fail-closed: texto y
+  voz no conceden identidad e invitado nunca pide contexto del
+  Maestro), gestos de conversación reales, estado honesto de modelos
+  en pantalla y comprobación del archivo Qwen en el teléfono.
+  Corrección de dato: el GGUF oficial Qwen3-0.6B solo es Q8_0
+  (639,446,688 bytes, Apache-2.0, hash verificado al descargar); el
+  Q4_K_M de 484 MB de la spec/config no existe en la fuente oficial.
+  El motor nativo llama.cpp NO se integró: runtime sin decidir en la
+  spec (decía "cactus / LLMFarm") y sin SDK/NDK aquí para verificar;
+  la app responde honesto sin simular. Opciones numeradas y guía en
+  `SPRINT-3-QWEN-VOSK-TEXTO.md`; licencias en `LICENCIAS-MODELOS.md`.
+- Verificado (y cómo): 38 tests puros OK con kotlinc 1.9.10 + JUnit
+  (28 de identidad anteriores + 10 nuevos de conversación). Hashes de
+  Vosk (39,817,833 bytes) y Qwen verificados al descargar de la
+  fuente oficial; script de descarga probado en copia con archivos
+  presentes; API de Vosk verificada contra el AAR real de Maven
+  Central (firmas y exigencia de uuid); JSON/XML válidos.
+- Pendiente: decisión de runtime Qwen e integración del motor;
+  revisión del agente principal; build y fusión en orden de la
+  cadena completa; calibración cara/voz y prueba Vosk/texto en POCO.
+- No probado: compilación de la app (sin SDK en la VM), nada en la
+  PC/POCO de Miguel (Vosk con micrófono real, WER en español
+  mexicano, latencia, tamaño APK), generación real de Qwen.
+- Decisiones para revisión: Q8 oficial en vez de Q4 de terceros;
+  Qwen fuera del APK copiado al teléfono; Vosk small en vez del
+  grande de 1.4 GB; /no_think y tope de respuesta; contexto del
+  Maestro vacío hasta Sprint 5; motor tras interfaz enchufable.
 
 ## Notas de revisión
 

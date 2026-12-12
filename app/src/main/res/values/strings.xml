@@ -51,4 +51,10 @@
     <string name="identidad_borrar_datos">Borrar mis datos biométricos</string>
     <string name="identidad_launcher_dueno">Identidad: dueño</string>
     <string name="identidad_launcher_invitado">Identidad: invitado</string>
+    <string name="conversacion_titulo">Háblame o escríbeme</string>
+    <string name="conversacion_entrada">Escribe aquí…</string>
+    <string name="conversacion_enviar">Enviar</string>
+    <string name="conversacion_hablar">Hablar</string>
+    <string name="conversacion_escuchando">Escuchando… habla ahora</string>
+    <string name="conversacion_detener">Detener</string>
 </resources>

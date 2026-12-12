@@ -67,3 +67,42 @@ aquí abajo. Si el hash no coincide, el script borra el archivo y truena.
 La pantalla de Identidad muestra la atribución corta de ambos modelos.
 Esta pantalla de licencias completa y el aviso legal final antes de
 cobrar suscripción quedan para revisión del agente principal.
+
+## Voz a texto: Vosk + modelo español small-es-0.42 (Sprint 3)
+
+- Librería: `com.alphacephei:vosk-android:0.3.75` (Maven Central) +
+  `net.java.dev.jna:jna:5.18.1`, licencia **Apache License 2.0**
+  (declarada en el POM oficial). Código: https://github.com/alphacep/vosk-api
+- Modelo: `vosk-model-small-es-0.42` (39,817,833 bytes el zip),
+  SHA-256 `09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f`,
+  fuente oficial https://alphacephei.com/vosk/models.html — la página
+  oficial de modelos lo lista con licencia **Apache 2.0** y WER 16.02
+  (Common Voice test) / 11.21 (MLS). Uso comercial permitido con
+  atribución a Alpha Cephei. El modelo grande es-0.42 (1.4 GB, WER
+  7.50) queda descartado por tamaño para teléfono gama media.
+- Los pesos no van en git: `scripts/descargar-modelos.*` los baja de la
+  fuente oficial, verifica SHA-256 y los deja en
+  `app/src/main/assets/modelos/vosk-model-small-es-0.42` con el archivo
+  `uuid` que StorageService exige.
+
+## Lenguaje: Qwen3-0.6B GGUF oficial (Sprint 3)
+
+- Archivo: `Qwen3-0.6B-Q8_0.gguf` (639,446,688 bytes),
+  SHA-256 `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031`
+  (verificado al descargarlo el 2026-12-11).
+- Fuente oficial: https://huggingface.co/Qwen/Qwen3-0.6B-GGUF fijado al
+  commit `23749fefcc72300e3a2ad315e1317431b06b590a`. Licencia
+  **Apache License 2.0** sobre los pesos (LICENSE en el repo oficial):
+  uso comercial permitido conservando licencia y atribución a Qwen
+  (Alibaba Cloud).
+- Verdad sin suavizar: el repo oficial solo publica la cuantización
+  Q8_0 (639 MB). El Q4_K_M de ~484 MB que citaba la spec/config anterior
+  no existe en la fuente oficial: sería de un tercero (licencia
+  heredada Apache-2.0 pero procedencia de la cuantización ajena) o
+  cuantizado por nosotros desde el oficial. Decisión para Miguel /
+  agente principal en `SPRINT-3-QWEN-VOSK-TEXTO.md`.
+- El GGUF no va en git ni dentro del APK: el script lo baja a
+  `modelos-locales/` en la PC y se copia al teléfono. El motor nativo
+  (llama.cpp) aún no está integrado; su licencia es MIT
+  (https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) y el
+  runtime concreto está por decidir.

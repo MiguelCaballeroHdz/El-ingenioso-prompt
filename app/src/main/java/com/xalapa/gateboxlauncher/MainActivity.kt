@@ -31,7 +31,14 @@ import com.xalapa.gateboxlauncher.data.identidad.CapturadorVoz
 import com.xalapa.gateboxlauncher.data.identidad.DetectorCaraMlKit
 import com.xalapa.gateboxlauncher.data.identidad.ExtractorCaraOnnx
 import com.xalapa.gateboxlauncher.data.identidad.ExtractorVozOnnx
+import com.xalapa.gateboxlauncher.data.conversacion.EstadoModelosLocales
+import com.xalapa.gateboxlauncher.data.conversacion.TranscriptorVosk
+import com.xalapa.gateboxlauncher.domain.agent.Estado
 import com.xalapa.gateboxlauncher.domain.agent.Orquestador
+import com.xalapa.gateboxlauncher.domain.conversacion.Conversador
+import com.xalapa.gateboxlauncher.domain.conversacion.EntradaUsuario
+import com.xalapa.gateboxlauncher.domain.conversacion.MotorPendienteDecision
+import com.xalapa.gateboxlauncher.domain.conversacion.OrigenEntrada
 import com.xalapa.gateboxlauncher.domain.agent.PersonalidadPendiente
 import com.xalapa.gateboxlauncher.domain.identidad.Embedding
 import com.xalapa.gateboxlauncher.domain.identidad.ModoAcceso
@@ -64,6 +71,12 @@ import kotlinx.coroutines.launch
  *   descargados con hash antes del build, no van en git). Sin pesos en
  *   la app, el reconocimiento no se simula: invitado y la pantalla dice
  *   por qué. Umbrales provisionales hasta calibrar en el POCO.
+ * - 3: conversación local: entrada de texto siempre disponible y voz a
+ *   texto con Vosk en español (en el teléfono, solo al tocar Hablar).
+ *   Escribir/hablar NO concede identidad. El motor Qwen aún no corre
+ *   (runtime por decidir): la respuesta lo dice sin simular. El
+ *   contexto del Maestro no se pide como invitado y todavía no hay
+ *   memoria que guardar (Sprint 5).
  */
 class MainActivity : ComponentActivity() {
 
@@ -93,6 +106,13 @@ class MainActivity : ComponentActivity() {
     private var muestrasCara by mutableStateOf(0)
     private var muestrasVoz by mutableStateOf(0)
     private var accionFoto = AccionFoto.NINGUNA
+
+    // Sprint 3: conversación local.
+    private lateinit var transcriptorVosk: TranscriptorVosk
+    private var textoEntrada by mutableStateOf("")
+    private var respuestaCompanero by mutableStateOf("")
+    private var escuchandoVoz by mutableStateOf(false)
+    private var estadoModelosTexto by mutableStateOf("")
     private var caraParaReconocer: Embedding? = null
 
     private enum class AccionFoto { NINGUNA, REGISTRAR, RECONOCER, MEDIR }
@@ -157,6 +177,8 @@ class MainActivity : ComponentActivity() {
         extractorVoz = ExtractorVozOnnx(applicationContext)
         capturadorVoz = CapturadorVoz(applicationContext)
         hayRegistro = perceptor.hayRegistro()
+        transcriptorVosk = TranscriptorVosk(applicationContext)
+        estadoModelosTexto = textoEstadoModelos()
 
         // 0.1: solo los que faltan, una sola vez. Si el usuario deniega, no se insiste:
         // la UI muestra el estado y guía a ajustes del sistema.
@@ -184,6 +206,16 @@ class MainActivity : ComponentActivity() {
             // Referencia explícita: en Sprint 0 solo se cablea, no se usa todavía.
             @Suppress("UNUSED_VARIABLE")
             val cableadoSprint0 = db to orquestador
+            // Sprint 3: conversador con la sesión de identidad real.
+            // Motor Qwen pendiente de runtime: responde honesto, no simula.
+            // Sin proveedor de contexto todavía (Maestro es Sprint 5) y
+            // como invitado ni se pediría.
+            val conversador = remember {
+                Conversador(
+                    motor = MotorPendienteDecision,
+                    sesion = perceptor.sesion
+                )
+            }
 
             if (pantalla == "identidad") {
                 IdentidadScreen(
@@ -239,6 +271,17 @@ class MainActivity : ComponentActivity() {
                     } else {
                         "Identidad: invitado"
                     },
+                    respuestaCompanero = respuestaCompanero,
+                    estadoModelosTexto = estadoModelosTexto,
+                    textoEntrada = textoEntrada,
+                    escuchando = escuchandoVoz,
+                    onTextoEntrada = { textoEntrada = it },
+                    onEnviarTexto = {
+                        val texto = textoEntrada
+                        textoEntrada = ""
+                        responderConversacion(conversador, animador, texto, OrigenEntrada.TEXTO)
+                    },
+                    onHablar = { alternarEscuchaVoz(conversador, animador) },
                     onAvatarClick = { animador.siguienteGesto() },
                     onIdentidad = { pantalla = "identidad" },
                     onAjustes = { pantalla = "ajustes" },
@@ -405,6 +448,73 @@ class MainActivity : ComponentActivity() {
             "Datos biométricos borrados de este teléfono."
         } else {
             "Algo no se pudo borrar; revisa e inténtalo de nuevo."
+        }
+    }
+
+    // === Sprint 3: conversación local (texto + Vosk) ===
+
+    private fun textoEstadoModelos(): String {
+        val vosk = if (transcriptorVosk.modeloEnAssets()) {
+            "Voz a texto en español lista (Vosk, en el teléfono)."
+        } else {
+            "Voz a texto sin modelo todavía; el texto sí funciona."
+        }
+        return vosk + " " + EstadoModelosLocales.estadoQwen(applicationContext).detalle
+    }
+
+    private fun responderConversacion(
+        conversador: Conversador,
+        animador: AnimadorAvatar,
+        texto: String,
+        origen: OrigenEntrada
+    ) {
+        if (texto.isBlank()) {
+            respuestaCompanero = "No te leí nada. Escríbeme o dime algo y te respondo."
+            return
+        }
+        animador.cambiar(Estado.PENSANDO)
+        lifecycleScope.launch {
+            val resultado = conversador.responder(
+                EntradaUsuario(texto, origen),
+                personaje = animador.personaje.value
+            )
+            respuestaCompanero = resultado.respuesta
+            modoIdentidad = if (resultado.esDueno) ModoAcceso.DUENO else ModoAcceso.INVITADO
+            animador.cambiar(Estado.CONTESTANDO)
+        }
+    }
+
+    private fun alternarEscuchaVoz(conversador: Conversador, animador: AnimadorAvatar) {
+        if (escuchandoVoz) {
+            transcriptorVosk.detener()
+            escuchandoVoz = false
+            animador.cambiar(Estado.IDLE)
+            return
+        }
+        escuchandoVoz = true
+        animador.cambiar(Estado.ESCUCHANDO)
+        val arranco = transcriptorVosk.escuchar(
+            alParcial = { parcial -> textoEntrada = parcial },
+            alFinal = { texto ->
+                escuchandoVoz = false
+                if (texto.isBlank()) {
+                    respuestaCompanero =
+                        "No te entendí. Inténtalo de nuevo o escríbeme por texto."
+                    animador.cambiar(Estado.IDLE)
+                } else {
+                    textoEntrada = ""
+                    responderConversacion(conversador, animador, texto, OrigenEntrada.VOZ)
+                }
+            },
+            alError = { motivo ->
+                escuchandoVoz = false
+                respuestaCompanero = motivo
+                animador.cambiar(Estado.IDLE)
+            }
+        )
+        if (!arranco) {
+            escuchandoVoz = false
+            animador.cambiar(Estado.IDLE)
         }
     }
 

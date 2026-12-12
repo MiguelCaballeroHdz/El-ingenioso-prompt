@@ -9,6 +9,10 @@ package com.xalapa.gateboxlauncher.domain.agent
  * Sprint 1: el Animador ya es real (AnimadorAvatar) y sale de esta lista.
  * Sprint 2: el Perceptor ya es real (PerceptorIdentidad, cara+voz con
  * modo invitado) y también sale de esta lista.
+ * Sprint 3: la conversación real vive en domain/conversacion
+ * (Conversador + Vosk + texto). Personalidad/Revisor/Aprobador de este
+ * archivo siguen siendo placeholders del Orquestador viejo, que no se
+ * llama: el motor Qwen espera decisión de runtime y no se simula.
  */
 object MemoriaPendiente : AgenteMemoria {
     override val corazon: Corazon = CorazonMemoria
