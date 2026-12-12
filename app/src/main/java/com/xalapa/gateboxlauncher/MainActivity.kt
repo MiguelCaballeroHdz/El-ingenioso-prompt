@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
 import com.xalapa.gateboxlauncher.core.CrashTracker
 import com.xalapa.gateboxlauncher.core.PermissionManager
@@ -25,13 +26,26 @@ import com.xalapa.gateboxlauncher.data.memoria.DB
 import com.xalapa.gateboxlauncher.domain.agent.AprobadorPendiente
 import com.xalapa.gateboxlauncher.domain.agent.BuscadorPendiente
 import com.xalapa.gateboxlauncher.domain.agent.MemoriaPendiente
+import com.xalapa.gateboxlauncher.data.identidad.AlmacenBiometrico
+import com.xalapa.gateboxlauncher.data.identidad.CapturadorVoz
+import com.xalapa.gateboxlauncher.data.identidad.DetectorCaraMlKit
+import com.xalapa.gateboxlauncher.data.identidad.ExtractorCaraTflite
+import com.xalapa.gateboxlauncher.data.identidad.ExtractorVozPendiente
 import com.xalapa.gateboxlauncher.domain.agent.Orquestador
-import com.xalapa.gateboxlauncher.domain.agent.PerceptorPendiente
 import com.xalapa.gateboxlauncher.domain.agent.PersonalidadPendiente
+import com.xalapa.gateboxlauncher.domain.identidad.Embedding
+import com.xalapa.gateboxlauncher.domain.identidad.ModoAcceso
+import com.xalapa.gateboxlauncher.domain.identidad.PerceptorIdentidad
+import com.xalapa.gateboxlauncher.domain.identidad.PoliticaIdentidad
+import com.xalapa.gateboxlauncher.domain.identidad.RecolectorRegistro
+import com.xalapa.gateboxlauncher.domain.identidad.ResultadoRegistro
 import com.xalapa.gateboxlauncher.domain.agent.RevisorPendiente
 import com.xalapa.gateboxlauncher.domain.avatar.AnimadorAvatar
+import com.xalapa.gateboxlauncher.ui.IdentidadScreen
 import com.xalapa.gateboxlauncher.ui.LauncherScreen
 import com.xalapa.gateboxlauncher.ui.SettingsScreen
+import com.xalapa.gateboxlauncher.ui.textoMotivo
+import kotlinx.coroutines.launch
 
 /**
  * Sprint 0 — MainActivity.
@@ -44,6 +58,10 @@ import com.xalapa.gateboxlauncher.ui.SettingsScreen
  *   y orquestar() nunca se llama.
  * - 1: el Animador ya es real (AnimadorAvatar, 5 gestos del V2 §5) y se muestra
  *   en LauncherScreen; los otros 6 agentes siguen siendo placeholders.
+ * - 2: el Perceptor ya es real (PerceptorIdentidad): registro cara+voz con
+ *   consentimiento, modo invitado por defecto y nunca fallar abierto.
+ *   Sin modelo de embeddings en la app, el reconocimiento no se simula:
+ *   la sesión se queda invitado y la pantalla dice por qué.
  */
 class MainActivity : ComponentActivity() {
 
@@ -57,9 +75,49 @@ class MainActivity : ComponentActivity() {
     private var horizontal by mutableStateOf(false)
     private var modoSeguro by mutableStateOf(false)
 
+    // Sprint 2: estado de identidad. Empieza SIEMPRE invitado.
+    private lateinit var almacenBiometrico: AlmacenBiometrico
+    private lateinit var perceptor: PerceptorIdentidad
+    private lateinit var detectorCara: DetectorCaraMlKit
+    private lateinit var extractorCara: ExtractorCaraTflite
+    private val extractorVoz = ExtractorVozPendiente()
+    private lateinit var capturadorVoz: CapturadorVoz
+    private val recolector = RecolectorRegistro()
+    private var modoIdentidad by mutableStateOf(ModoAcceso.INVITADO)
+    private var hayRegistro by mutableStateOf(false)
+    private var mensajeIdentidad by mutableStateOf("")
+    private var consentimiento by mutableStateOf(false)
+    private var mayoriaEdad by mutableStateOf(false)
+    private var muestrasCara by mutableStateOf(0)
+    private var muestrasVoz by mutableStateOf(0)
+    private var accionFoto = AccionFoto.NINGUNA
+    private var caraParaReconocer: Embedding? = null
+
+    private enum class AccionFoto { NINGUNA, REGISTRAR, RECONOCER }
+
+    private val lanzadorFoto =
+        registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { foto ->
+            val accion = accionFoto
+            accionFoto = AccionFoto.NINGUNA
+            if (foto == null) {
+                mensajeIdentidad = "No se tomó la foto. Sigues como invitado."
+                return@registerForActivityResult
+            }
+            lifecycleScope.launch { procesarFoto(foto, accion) }
+        }
+
     private val lanzadorPermisos =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { resultado ->
             permisosConcedidos = permissionManager.permisosConcedidos()
+
+        // Sprint 2: identidad. Solo se lee si hay registro; nadie queda
+        // reconocido al abrir la app (sesión nueva = invitado).
+        almacenBiometrico = AlmacenBiometrico(applicationContext)
+        perceptor = PerceptorIdentidad(almacenBiometrico)
+        detectorCara = DetectorCaraMlKit()
+        extractorCara = ExtractorCaraTflite(applicationContext)
+        capturadorVoz = CapturadorVoz(applicationContext)
+        hayRegistro = perceptor.hayRegistro()
             permanentes = PermissionManager.permisosNecesarios().filter { permiso ->
                 resultado[permiso] == false &&
                     !ActivityCompat.shouldShowRequestPermissionRationale(this, permiso)
@@ -87,6 +145,15 @@ class MainActivity : ComponentActivity() {
         modoSeguro = crashTracker.hayRiesgo()
         permisosConcedidos = permissionManager.permisosConcedidos()
 
+        // Sprint 2: identidad. Solo se lee si hay registro; nadie queda
+        // reconocido al abrir la app (sesión nueva = invitado).
+        almacenBiometrico = AlmacenBiometrico(applicationContext)
+        perceptor = PerceptorIdentidad(almacenBiometrico)
+        detectorCara = DetectorCaraMlKit()
+        extractorCara = ExtractorCaraTflite(applicationContext)
+        capturadorVoz = CapturadorVoz(applicationContext)
+        hayRegistro = perceptor.hayRegistro()
+
         // 0.1: solo los que faltan, una sola vez. Si el usuario deniega, no se insiste:
         // la UI muestra el estado y guía a ajustes del sistema.
         permissionManager.solicitarSiFaltan(lanzadorPermisos)
@@ -99,20 +166,47 @@ class MainActivity : ComponentActivity() {
             // 0.7: cableado mínimo. Se crean una vez y quedan listos; Sprint 1+ los usa.
             // Room no toca el disco hasta el primer uso del DAO; Orquestador no se ejecuta.
             val db = remember { Room.databaseBuilder(applicationContext, DB::class.java, "quijote.db").build() }
-            // Sprint 1: el Animador ya es real (5 gestos). Los otros 6 agentes
+            // Sprint 1: el Animador ya es real (5 gestos). Sprint 2: el
+            // Perceptor también (identidad cara+voz). Los otros 5 agentes
             // siguen siendo placeholders y orquestar() nunca se llama todavía.
             val animador = remember { AnimadorAvatar() }
             val orquestador = remember {
                 Orquestador(
-                    PerceptorPendiente, MemoriaPendiente, PersonalidadPendiente,
-                    BuscadorPendiente, RevisorPendiente, AprobadorPendiente, animador
+                    perceptor, MemoriaPendiente, PersonalidadPendiente,
+                    BuscadorPendiente, RevisorPendiente, AprobadorPendiente, animador,
+                    sesion = perceptor.sesion
                 )
             }
             // Referencia explícita: en Sprint 0 solo se cablea, no se usa todavía.
             @Suppress("UNUSED_VARIABLE")
             val cableadoSprint0 = db to orquestador
 
-            if (pantalla == "ajustes") {
+            if (pantalla == "identidad") {
+                IdentidadScreen(
+                    modo = modoIdentidad,
+                    hayRegistro = hayRegistro,
+                    mensaje = mensajeIdentidad,
+                    consentimiento = consentimiento,
+                    mayoriaEdad = mayoriaEdad,
+                    muestrasCara = muestrasCara,
+                    muestrasVoz = muestrasVoz,
+                    muestrasNecesarias = PoliticaIdentidad.MUESTRAS_MINIMAS,
+                    puedeGuardarRegistro = recolector.listo() && consentimiento && mayoriaEdad,
+                    onConsentimiento = { consentimiento = it },
+                    onMayoriaEdad = { mayoriaEdad = it },
+                    onRegistrarCara = { pedirFoto(AccionFoto.REGISTRAR) },
+                    onRegistrarVoz = { registrarVoz() },
+                    onGuardarRegistro = { guardarRegistro() },
+                    onReconocerme = { pedirFoto(AccionFoto.RECONOCER) },
+                    onCerrarSesion = {
+                        perceptor.cerrarSesion()
+                        modoIdentidad = ModoAcceso.INVITADO
+                        mensajeIdentidad = "Sesión cerrada. Modo invitado."
+                    },
+                    onBorrarDatos = { borrarDatosBiometricos() },
+                    onVolver = { pantalla = "launcher" }
+                )
+            } else if (pantalla == "ajustes") {
                 SettingsScreen(
                     store = settingsStore,
                     modoDiscreto = modoDiscreto,
@@ -135,7 +229,13 @@ class MainActivity : ComponentActivity() {
                     // Sprint 1: gesto y personaje vivos del Animador real.
                     estadoAvatar = animador.estado.value,
                     personaje = animador.personaje.value,
+                    identidadTexto = if (modoIdentidad == ModoAcceso.DUENO) {
+                        "Identidad: dueño"
+                    } else {
+                        "Identidad: invitado"
+                    },
                     onAvatarClick = { animador.siguienteGesto() },
+                    onIdentidad = { pantalla = "identidad" },
                     onAjustes = { pantalla = "ajustes" },
                     onSalir = { salirAlLauncherSistema() },
                     onAbrirAjustesSistema = { abrirAjustesSistema() },
@@ -153,6 +253,136 @@ class MainActivity : ComponentActivity() {
         super.onConfigurationChanged(newConfig)
         rotacionManager.onConfigChanged(newConfig)
         horizontal = rotacionManager.horizontal
+    }
+
+
+    // === Sprint 2: identidad cara+voz ===
+
+    private fun pedirFoto(accion: AccionFoto) {
+        accionFoto = accion
+        // TakePicturePreview: foto en memoria, nunca se guarda en disco.
+        // Limitación honesta: es la miniatura de la cámara del sistema;
+        // la captura frontal guiada llega con el modelo de embeddings.
+        lanzadorFoto.launch(null)
+    }
+
+    private suspend fun procesarFoto(foto: android.graphics.Bitmap, accion: AccionFoto) {
+        val calidad = detectorCara.evaluar(foto)
+        if (!calidad.apta) {
+            mensajeIdentidad = calidad.motivos.joinToString(" ")
+            if (accion == AccionFoto.RECONOCER) reconocerCon(null, null)
+            return
+        }
+        if (!extractorCara.disponible()) {
+            mensajeIdentidad = extractorCara.motivoNoDisponible()
+            if (accion == AccionFoto.RECONOCER) reconocerCon(null, null)
+            return
+        }
+        val embedding = extractorCara.extraer(foto)
+        when (accion) {
+            AccionFoto.REGISTRAR -> {
+                if (embedding != null && recolector.agregarCara(embedding)) {
+                    muestrasCara = recolector.muestrasCara
+                    mensajeIdentidad = "Muestra de cara guardada en memoria " +
+                        "($muestrasCara/${PoliticaIdentidad.MUESTRAS_MINIMAS})."
+                } else {
+                    mensajeIdentidad = "Esa muestra de cara no sirvió; inténtalo de nuevo."
+                }
+            }
+            AccionFoto.RECONOCER -> {
+                caraParaReconocer = embedding
+                mensajeIdentidad = "Cara lista. Ahora habla para completar el reconocimiento."
+                reconocerConVoz()
+            }
+            AccionFoto.NINGUNA -> Unit
+        }
+    }
+
+    private fun registrarVoz() {
+        lifecycleScope.launch {
+            val captura = capturarVozOAvisar() ?: return@launch
+            if (!extractorVoz.disponible()) {
+                mensajeIdentidad = extractorVoz.motivoNoDisponible()
+                return@launch
+            }
+            val embedding = extractorVoz.extraer(captura.pcm, captura.frecuenciaHz)
+            if (embedding != null && recolector.agregarVoz(embedding)) {
+                muestrasVoz = recolector.muestrasVoz
+                mensajeIdentidad = "Muestra de voz guardada en memoria " +
+                    "($muestrasVoz/${PoliticaIdentidad.MUESTRAS_MINIMAS})."
+            } else {
+                mensajeIdentidad = "Esa muestra de voz no sirvió; inténtalo de nuevo."
+            }
+        }
+    }
+
+    private suspend fun reconocerConVoz() {
+        val captura = capturarVozOAvisar()
+        val embeddingVoz = if (captura != null && extractorVoz.disponible()) {
+            extractorVoz.extraer(captura.pcm, captura.frecuenciaHz)
+        } else {
+            if (captura != null) mensajeIdentidad = extractorVoz.motivoNoDisponible()
+            null
+        }
+        reconocerCon(caraParaReconocer, embeddingVoz)
+        caraParaReconocer = null
+    }
+
+    private suspend fun capturarVozOAvisar(): CapturadorVoz.Captura? {
+        mensajeIdentidad = "Escuchando… habla durante 3 segundos."
+        val captura = capturadorVoz.capturar(segundos = 3)
+        if (captura == null) {
+            mensajeIdentidad = "No pude grabar: revisa el permiso de micrófono. Modo invitado."
+            return null
+        }
+        if (!captura.calidad.veredicto.apta) {
+            mensajeIdentidad = captura.calidad.veredicto.motivos.joinToString(" ")
+            return null
+        }
+        return captura
+    }
+
+    private fun reconocerCon(cara: Embedding?, voz: Embedding?) {
+        val resultado = perceptor.reconocer(cara, voz)
+        modoIdentidad = resultado.modo
+        mensajeIdentidad = textoMotivo(resultado.motivo)
+    }
+
+    private fun guardarRegistro() {
+        when (val resultado = recolector.construir(
+            consentimientoExpreso = consentimiento,
+            declaraMayoriaEdad = mayoriaEdad,
+            ahoraMs = System.currentTimeMillis()
+        )) {
+            is ResultadoRegistro.Exito -> {
+                if (almacenBiometrico.guardar(resultado.registro)) {
+                    hayRegistro = true
+                    recolector.limpiar()
+                    muestrasCara = 0
+                    muestrasVoz = 0
+                    mensajeIdentidad = "Registro guardado cifrado en este teléfono. " +
+                        "Ahora usa Reconocerme para entrar como dueño."
+                } else {
+                    mensajeIdentidad = "No se pudo guardar el registro. No quedó nada guardado."
+                }
+            }
+            is ResultadoRegistro.Error -> mensajeIdentidad = textoMotivo(resultado.motivo)
+        }
+    }
+
+    private fun borrarDatosBiometricos() {
+        val ok = almacenBiometrico.borrar()
+        perceptor.cerrarSesion()
+        modoIdentidad = ModoAcceso.INVITADO
+        hayRegistro = false
+        recolector.limpiar()
+        muestrasCara = 0
+        muestrasVoz = 0
+        mensajeIdentidad = if (ok) {
+            "Datos biométricos borrados de este teléfono."
+        } else {
+            "Algo no se pudo borrar; revisa e inténtalo de nuevo."
+        }
     }
 
     private fun versionNombre(): String {
