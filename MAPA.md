@@ -30,6 +30,8 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
+EN CURSO: Sprint 3 motor llama.cpp oficial (opción 1 de Miguel) — segundo agente — 2026-12-11
+
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
