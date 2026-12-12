@@ -31,7 +31,16 @@ hubo corrección de alcance. Sí hubo una corrección de dato importante
 6. **Gestos reales**: ESCUCHANDO al hablar, PENSANDO al enviar,
    CONTESTANDO al responder.
 
-## Lo que NO quedó: el motor nativo de Qwen (decisión pendiente)
+## Actualización 2026-12-11: Miguel eligió la opción 1
+
+Miguel eligió **llama.cpp oficial vía JNI propio** y el motor quedó
+integrado en la rama `sprint-3-motor-llama-cpp` (séptima en la fila):
+puente JNI con streaming y cancelación, motor Kotlin con carga
+perezosa y errores en palabras, fuente de llama.cpp fuera de git con
+hash fijado y guía paso a paso en `MOTOR-LLAMA-CPP.md`. Lo de abajo
+queda como registro de la decisión; la guía vigente es esa.
+
+## Lo que NO quedó en esta rama: el motor nativo de Qwen (decisión pendiente)
 
 La app **todavía no genera respuestas con Qwen**. El motor está detrás
 de la interfaz `MotorLenguaje` y hoy responde honesto: "mi modelo
