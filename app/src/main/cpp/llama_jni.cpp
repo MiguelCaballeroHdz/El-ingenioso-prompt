@@ -225,12 +225,18 @@ Java_com_xalapa_gateboxlauncher_data_conversacion_MotorQwenLlama_nativeGenerar(
         return nullptr;
     }
 
+    // OJO: batch_ext NO pone la posicion solo; hay que fijarla por
+    // token o todo el prompt cae en la posicion 0 y el modelo responde
+    // basura (verificado en la VM contra Qwen real, 2026-12-11).
     auto procesar = [&](const std::vector<llama_token> & entrada,
+                        llama_pos pos_inicial,
                         bool salida_en_ultimo) -> bool {
         llama_batch_ext_clear(batch);
         for (size_t i = 0; i < entrada.size(); i++) {
             const int32_t idx = llama_batch_ext_add_token(batch, 0, entrada[i]);
             if (idx < 0) return false;
+            const llama_pos pos = pos_inicial + static_cast<llama_pos>(i);
+            if (!llama_batch_ext_set_pos(batch, idx, &pos)) return false;
             const bool salida = salida_en_ultimo && i + 1 == entrada.size();
             llama_batch_ext_set_output_logits(batch, idx, salida);
         }
@@ -245,7 +251,7 @@ Java_com_xalapa_gateboxlauncher_data_conversacion_MotorQwenLlama_nativeGenerar(
     for (size_t inicio = 0; inicio < tokens.size() && ok; inicio += trozo) {
         const size_t fin = std::min(inicio + trozo, tokens.size());
         std::vector<llama_token> parte(tokens.begin() + inicio, tokens.begin() + fin);
-        ok = procesar(parte, fin == tokens.size());
+        ok = procesar(parte, static_cast<llama_pos>(inicio), fin == tokens.size());
     }
     if (!ok) {
         motor->ultimo_error = motor->cancelar.load()
@@ -297,7 +303,8 @@ Java_com_xalapa_gateboxlauncher_data_conversacion_MotorQwenLlama_nativeGenerar(
             }
         }
         if (static_cast<uint32_t>(n_prompt + generados + 1) >= n_ctx) break;
-        if (!procesar(std::vector<llama_token>{id}, true)) {
+        if (!procesar(std::vector<llama_token>{id},
+                      static_cast<llama_pos>(n_prompt + generados), true)) {
             if (motor->cancelar.load()) {
                 motor->ultimo_error = "Generacion cancelada.";
                 llama_batch_ext_free(batch);
