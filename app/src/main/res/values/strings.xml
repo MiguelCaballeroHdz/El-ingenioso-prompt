@@ -19,7 +19,7 @@
     <string name="modo_seguro_texto">Puedes volver al launcher del sistema o reintentar. Si reintentas y vuelve a fallar, el contador se activa de nuevo.</string>
     <string name="dock_sprint6">Dock de apps (Sprint 6)</string>
     <string name="acerca_de_texto">El Ingenioso Prompt — versión %1$s</string>
-    <string name="acerca_de_modelo">Identidad cara+voz (SFace + WeSpeaker, en el teléfono) con modo invitado. El modelo local (Qwen) es Sprint 3.</string>
+    <string name="acerca_de_modelo">Identidad cara+voz (SFace + WeSpeaker, en el teléfono) con modo invitado. El modelo local Qwen3 corre en el teléfono con llama.cpp.</string>
     <!-- Sprint 1: gestos del avatar (V2 §5). Tocar el avatar recorre los gestos. -->
     <string name="gesto_actual">Gesto: %1$s</string>
     <string name="gesto_toca_avatar">Toca el avatar para probar el siguiente gesto</string>
@@ -46,7 +46,7 @@
     <string name="identidad_reconocerme">Reconocerme (cara + voz)</string>
     <string name="identidad_medir">Medir puntajes (calibración)</string>
     <string name="identidad_calibracion_texto">La medición solo muestra los puntajes de cara y voz contra tu registro; no abre la sesión de dueño ni guarda foto, audio o vectores. Sirve para calibrar los umbrales con muestras reales.</string>
-    <string name="identidad_licencias_modelos">Modelos en el teléfono: cara SFace de OpenCV Zoo (Apache-2.0) y voz WeSpeaker ResNet34-LM entrenado con VoxCeleb (CC-BY-4.0, con atribución). Detalle en LICENCIAS-MODELOS.md del proyecto.</string>
+    <string name="identidad_licencias_modelos">Modelos en el teléfono: cara SFace de OpenCV Zoo (Apache-2.0) y voz WeSpeaker ResNet34-LM entrenado con VoxCeleb (CC-BY-4.0, con atribución), lenguaje Qwen3-0.6B (Apache-2.0) con motor llama.cpp (MIT) y voz a texto Vosk (Apache-2.0). Detalle en LICENCIAS-MODELOS.md del proyecto.</string>
     <string name="identidad_cerrar_sesion">Volver a invitado</string>
     <string name="identidad_borrar_datos">Borrar mis datos biométricos</string>
     <string name="identidad_launcher_dueno">Identidad: dueño</string>

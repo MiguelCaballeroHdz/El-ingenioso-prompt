@@ -102,7 +102,29 @@ cobrar suscripción quedan para revisión del agente principal.
   cuantizado por nosotros desde el oficial. Decisión para Miguel /
   agente principal en `SPRINT-3-QWEN-VOSK-TEXTO.md`.
 - El GGUF no va en git ni dentro del APK: el script lo baja a
-  `modelos-locales/` en la PC y se copia al teléfono. El motor nativo
-  (llama.cpp) aún no está integrado; su licencia es MIT
-  (https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) y el
-  runtime concreto está por decidir.
+  `modelos-locales/` en la PC y se copia al teléfono.
+
+## Motor: llama.cpp oficial (Sprint 3, cierre)
+
+- Miguel eligió el 2026-12-11 la opción 1: llama.cpp oficial
+  (ggml-org/llama.cpp) integrado por nosotros con JNI propio
+  (`app/src/main/cpp/llama_jni.cpp`), sin librería comunitaria.
+- Versión fijada: tag **b13209**, commit
+  `a48159cd9903ccaaa585f393ec086a0a921d89b5`. Tarball oficial de
+  codeload.github.com, SHA-256
+  `d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3`
+  (descargado y verificado el 2026-12-11).
+- Licencia: **MIT** (Copyright (c) 2023-2026 The ggml authors),
+  verificada en el LICENSE del repo oficial:
+  https://github.com/ggml-org/llama.cpp/blob/master/LICENSE
+  Uso comercial permitido conservando el aviso de copyright y la
+  licencia. El aviso viaja en el fuente descargado y esta atribución
+  queda en el repo y en la pantalla de Identidad.
+- El fuente no va en git (~209 MB descomprimido):
+  `scripts/descargar-llama-cpp.ps1`/`.sh` lo bajan de la fuente
+  oficial, verifican el hash fijado y lo dejan en
+  `app/src/main/cpp/llama.cpp/` (ignorado por git). Si el hash no
+  coincide, el script borra y truena. Solo se compila el núcleo
+  (libllama + ggml), estático, sin servidor ni herramientas.
+- Subir de tag exige re-verificar API JNI, hash y licencias antes de
+  publicar: la API de llama.cpp cambia seguido.

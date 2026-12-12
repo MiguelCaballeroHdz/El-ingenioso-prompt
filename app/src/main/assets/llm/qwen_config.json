@@ -6,6 +6,20 @@
   "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
   "context": 2048,
   "threads": 4,
-  "estado": "Sprint 3: archivo fijado y descargable con hash (scripts/descargar-modelos.* a modelos-locales/, se copia al telefono, NO va en el APK ni en git). El repo oficial de Qwen solo publica Q8_0 (639 MB); el Q4_K_M de 484 MB citado antes seria de terceros o cuantizado por nosotros: decision anotada en SPRINT-3-QWEN-VOSK-TEXTO.md. Motor nativo llama.cpp aun sin integrar: la app lo dice y no simula respuestas.",
-  "backend_pendiente": "llama.cpp via JNI (runtime por decidir: ver opciones en SPRINT-3-QWEN-VOSK-TEXTO.md)"
+  "estado": "Sprint 3 cierre: motor llama.cpp oficial integrado (JNI propio). El GGUF se baja con scripts/descargar-modelos.* a modelos-locales/ en la PC y se copia al telefono (carpeta externa de la app, modelos/); NO va en el APK ni en git. Sin archivo o con archivo distinto al fijado, la app lo dice y no simula respuestas.",
+  "backend_pendiente": "llama.cpp via JNI (runtime por decidir: ver opciones en SPRINT-3-QWEN-VOSK-TEXTO.md)",
+  "backend": "llama.cpp oficial ggml-org (MIT) tag b13209, JNI propio en app/src/main/cpp/llama_jni.cpp; fuente fuera de git con scripts/descargar-llama-cpp.* y SHA-256 fijado",
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "tag": "b13209",
+    "commit": "a48159cd9903ccaaa585f393ec086a0a921d89b5",
+    "tarball_sha256": "d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3",
+    "licencia": "MIT"
+  },
+  "sampling": {
+    "temperatura": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "nota": "Recomendacion Qwen3 modo sin pensamiento (/no_think); vive en el sampler nativo"
+  }
 }
