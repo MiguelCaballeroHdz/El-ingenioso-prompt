@@ -30,8 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: Sprint 2 reconocimiento cara+voz con modo invitado — segundo agente — 2026-12-11
-
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
   la PC de Miguel.
@@ -39,18 +37,30 @@ EN CURSO: Sprint 2 reconocimiento cara+voz con modo invitado — segundo agente 
   `sprint-1-gestos`): AnimadorAvatar real, AvatarView vectorial (respira
   2 s, parpadea ~3,5 s), 6 tests. Sin modelo Live2D `.moc3` ni SDK
   todavía; licencia Live2D por verificar antes de publicar/comercializar.
+- Sprint 2 reconocimiento cara+voz hecho en rama `sprint-2-reconocimiento`
+  (PR apilado sobre PR #2): política fail-closed, registro con
+  consentimiento y mayoría de edad, almacén cifrado, calidad de cara
+  (ML Kit) y voz (PCM), sesión dueño que caduca, modo invitado que no
+  toca el Maestro y pantalla de identidad. **Sin modelo de embeddings
+  todavía**: sin modelo la app vive en modo invitado y lo dice; no se
+  simula reconocimiento. Detalle en `SPRINT-2-RECONOCIMIENTO.md`.
 - Avatares en pausa: primero código.
 
 ## Siguiente paso
 
-**Sprint 2: reconocimiento de cara+voz**, con modo invitado y regla de
-nunca fallar abierto (sin reconocimiento no hay acceso al Maestro; menores
-nunca se registran).
+Elegir modelo de embeddings cara+voz con licencia comercial verificada
+y calibrar umbrales en el POCO (cierra el reconocimiento real del
+Sprint 2). Después, **Sprint 3: Qwen 0.6B + Vosk + entrada de texto**
+siempre disponible (V2 §14).
 
 ## Pendientes de Miguel
 
-- Build de PR #1 y PR #2 en su PC y prueba de gestos tocando el avatar.
-- Revisar y fusionar PR #1 y luego PR #2 (en ese orden, van apilados).
+- Build de PR #1, PR #2 y el PR del Sprint 2 en su PC; prueba de gestos
+  tocando el avatar y de la pantalla Identidad en su POCO (debe vivir en
+  modo invitado y decir por qué, sin fingir reconocimiento).
+- Revisar y fusionar PR #1, luego PR #2 y luego el del Sprint 2 (en ese
+  orden, van apilados).
+- Decidir con el agente principal el modelo de embeddings cara+voz.
 - Revisar el borrador de personalidad Quijote.
 
 ## Reglas propias del proyecto
@@ -108,7 +118,35 @@ Formato de cada reporte:
 - No probado:
 ```
 
-(Sin reportes todavía. El primer agente que trabaje aquí deja el suyo.)
+### 2026-12-11 — segundo agente (Takamura)
+- Hecho: Sprint 2 reconocimiento cara+voz con modo invitado en rama
+  `sprint-2-reconocimiento`, apilada sobre `sprint-1-gestos` (PR #2).
+  Política fail-closed (dueño solo con cara Y voz sobre umbral),
+  registro con consentimiento expreso y declaración de mayoría de edad
+  (menores nunca se registran), 3+3 muestras consistentes, centroides
+  cifrados AES-GCM con llave del Android Keystore y borrado completo,
+  puertas de calidad de cara (ML Kit real) y voz (captura AudioRecord +
+  análisis PCM, solo en memoria), sesión dueño de 5 minutos con arranque
+  siempre invitado, Orquestador que no pide contexto a la memoria sin
+  sesión dueño, pantalla de identidad y modo visible en el launcher.
+  Extractores de embeddings enchufables (cara TFLite en
+  `assets/modelos/cara_embedding.tflite`); sin modelo en el repo, la app
+  queda en modo invitado y lo dice: no se simula reconocimiento.
+  Corrección del resumen previo: el Sprint 2 no era "empaquetado y
+  modelo"; según este MAPA y el V2 §14 es reconocimiento cara+voz.
+- Verificado (y cómo): tests unitarios puros de identidad y calidad
+  compilados y corridos en la VM del segundo agente con kotlinc + JUnit:
+  17 tests, OK. XML de strings validado como bien formado.
+- Pendiente: modelo de embeddings cara+voz con licencia verificada y
+  calibración de umbrales (decisión Miguel / agente principal); build y
+  fusión en orden PR #1 → PR #2 → PR Sprint 2.
+- No probado: compilación de la app (sin SDK en la VM), nada en la PC ni
+  en el POCO de Miguel (cámara, micrófono, ML Kit, Keystore, pantalla),
+  y reconocimiento real de una persona (imposible sin modelo).
+- Decisiones para revisión: umbrales conservadores 0.75/0.75 sin
+  calibrar; cara Y voz obligatorias y contexto sin voto; sesión dueño
+  de 5 minutos; foto por miniatura de la cámara del sistema hasta que
+  exista modelo y captura frontal guiada.
 
 ## Notas de revisión
 
