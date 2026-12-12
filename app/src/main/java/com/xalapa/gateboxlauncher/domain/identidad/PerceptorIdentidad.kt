@@ -13,20 +13,24 @@ import com.xalapa.gateboxlauncher.domain.agent.Percepcion
  * memoria / audio en memoria) en embedding, o devuelve null si no puede
  * (sin modelo, muestra mala). Null siempre significa invitado.
  *
- * HONESTIDAD (2026-12-11): en el repo todavía NO hay modelo de embeddings
- * de cara ni de voz. ML Kit (ya en dependencias) detecta rostros y su
- * calidad, pero NO identifica personas; TensorFlow Lite (también ya en
- * dependencias) puede correr un modelo de embeddings cuando exista uno
- * con licencia verificada en assets/modelos/. Hasta entonces los
- * extractores devuelven null con motivo claro y la app vive en modo
- * invitado: fail-closed, sin reconocimiento simulado.
+ * Modelos (integración 2026-12-11, opción 1 de Miguel): SFace para la
+ * cara y WeSpeaker ResNet34-LM para la voz, un solo motor ONNX Runtime.
+ * Los pesos no van en git: se descargan con hash fijado antes del build
+ * (INTEGRACION-MODELOS-CARA-VOZ.md). Sin pesos en la app, los extractores
+ * devuelven null con motivo claro y la app vive en modo invitado:
+ * fail-closed, sin reconocimiento simulado. Los umbrales son
+ * provisionales hasta calibrar con muestras reales en el POCO.
  */
 interface ExtractorCara {
     /** True si hay modelo disponible para extraer embeddings de cara. */
     fun disponible(): Boolean
     fun motivoNoDisponible(): String
-    /** Embedding de la foto en memoria, o null. La foto no se guarda. */
-    suspend fun extraer(foto: android.graphics.Bitmap): Embedding?
+    /**
+     * Embedding de la cara alineada por sus 5 landmarks, o null.
+     * La foto no se guarda y nunca se escala completa: sin landmarks
+     * no hay embedding.
+     */
+    suspend fun extraer(foto: android.graphics.Bitmap, puntos: List<Punto2D>): Embedding?
 }
 
 interface ExtractorVoz {
@@ -71,6 +75,16 @@ class PerceptorIdentidad(
         ultimoResultado = resultado
         return resultado
     }
+
+    /**
+     * Modo medición para calibración: calcula los puntajes contra el
+     * registro SIN tocar la sesión (nunca concede dueño). Solo devuelve
+     * números para que Miguel calibre umbrales en su POCO con muestras
+     * suyas y de impostores adultos con consentimiento; no se guarda
+     * foto, audio ni embedding de la medición.
+     */
+    fun medir(muestraCara: Embedding?, muestraVoz: Embedding?): ResultadoReconocimiento =
+        PoliticaIdentidad.reconocer(almacen.cargar(), muestraCara, muestraVoz)
 
     fun hayRegistro(): Boolean = almacen.existe() && almacen.cargar() != null
 

@@ -31,3 +31,7 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Pesos de modelos cara+voz: NO van en git (63 MB). Se descargan de la
+# fuente oficial con hash fijado: scripts/descargar-modelos.*
+app/src/main/assets/modelos/*.onnx

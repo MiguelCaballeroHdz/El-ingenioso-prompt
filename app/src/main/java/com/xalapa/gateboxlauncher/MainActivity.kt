@@ -29,8 +29,8 @@ import com.xalapa.gateboxlauncher.domain.agent.MemoriaPendiente
 import com.xalapa.gateboxlauncher.data.identidad.AlmacenBiometrico
 import com.xalapa.gateboxlauncher.data.identidad.CapturadorVoz
 import com.xalapa.gateboxlauncher.data.identidad.DetectorCaraMlKit
-import com.xalapa.gateboxlauncher.data.identidad.ExtractorCaraTflite
-import com.xalapa.gateboxlauncher.data.identidad.ExtractorVozPendiente
+import com.xalapa.gateboxlauncher.data.identidad.ExtractorCaraOnnx
+import com.xalapa.gateboxlauncher.data.identidad.ExtractorVozOnnx
 import com.xalapa.gateboxlauncher.domain.agent.Orquestador
 import com.xalapa.gateboxlauncher.domain.agent.PersonalidadPendiente
 import com.xalapa.gateboxlauncher.domain.identidad.Embedding
@@ -60,8 +60,10 @@ import kotlinx.coroutines.launch
  *   en LauncherScreen; los otros 6 agentes siguen siendo placeholders.
  * - 2: el Perceptor ya es real (PerceptorIdentidad): registro cara+voz con
  *   consentimiento, modo invitado por defecto y nunca fallar abierto.
- *   Sin modelo de embeddings en la app, el reconocimiento no se simula:
- *   la sesión se queda invitado y la pantalla dice por qué.
+ *   Integración 2026-12-11: SFace + WeSpeaker en ONNX Runtime (pesos
+ *   descargados con hash antes del build, no van en git). Sin pesos en
+ *   la app, el reconocimiento no se simula: invitado y la pantalla dice
+ *   por qué. Umbrales provisionales hasta calibrar en el POCO.
  */
 class MainActivity : ComponentActivity() {
 
@@ -79,8 +81,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var almacenBiometrico: AlmacenBiometrico
     private lateinit var perceptor: PerceptorIdentidad
     private lateinit var detectorCara: DetectorCaraMlKit
-    private lateinit var extractorCara: ExtractorCaraTflite
-    private val extractorVoz = ExtractorVozPendiente()
+    private lateinit var extractorCara: ExtractorCaraOnnx
+    private lateinit var extractorVoz: ExtractorVozOnnx
     private lateinit var capturadorVoz: CapturadorVoz
     private val recolector = RecolectorRegistro()
     private var modoIdentidad by mutableStateOf(ModoAcceso.INVITADO)
@@ -93,7 +95,7 @@ class MainActivity : ComponentActivity() {
     private var accionFoto = AccionFoto.NINGUNA
     private var caraParaReconocer: Embedding? = null
 
-    private enum class AccionFoto { NINGUNA, REGISTRAR, RECONOCER }
+    private enum class AccionFoto { NINGUNA, REGISTRAR, RECONOCER, MEDIR }
 
     private val lanzadorFoto =
         registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { foto ->
@@ -115,7 +117,8 @@ class MainActivity : ComponentActivity() {
         almacenBiometrico = AlmacenBiometrico(applicationContext)
         perceptor = PerceptorIdentidad(almacenBiometrico)
         detectorCara = DetectorCaraMlKit()
-        extractorCara = ExtractorCaraTflite(applicationContext)
+        extractorCara = ExtractorCaraOnnx(applicationContext)
+        extractorVoz = ExtractorVozOnnx(applicationContext)
         capturadorVoz = CapturadorVoz(applicationContext)
         hayRegistro = perceptor.hayRegistro()
             permanentes = PermissionManager.permisosNecesarios().filter { permiso ->
@@ -150,7 +153,8 @@ class MainActivity : ComponentActivity() {
         almacenBiometrico = AlmacenBiometrico(applicationContext)
         perceptor = PerceptorIdentidad(almacenBiometrico)
         detectorCara = DetectorCaraMlKit()
-        extractorCara = ExtractorCaraTflite(applicationContext)
+        extractorCara = ExtractorCaraOnnx(applicationContext)
+        extractorVoz = ExtractorVozOnnx(applicationContext)
         capturadorVoz = CapturadorVoz(applicationContext)
         hayRegistro = perceptor.hayRegistro()
 
@@ -198,6 +202,7 @@ class MainActivity : ComponentActivity() {
                     onRegistrarVoz = { registrarVoz() },
                     onGuardarRegistro = { guardarRegistro() },
                     onReconocerme = { pedirFoto(AccionFoto.RECONOCER) },
+                    onMedir = { pedirFoto(AccionFoto.MEDIR) },
                     onCerrarSesion = {
                         perceptor.cerrarSesion()
                         modoIdentidad = ModoAcceso.INVITADO
@@ -267,9 +272,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private suspend fun procesarFoto(foto: android.graphics.Bitmap, accion: AccionFoto) {
-        val calidad = detectorCara.evaluar(foto)
-        if (!calidad.apta) {
-            mensajeIdentidad = calidad.motivos.joinToString(" ")
+        val analisis = detectorCara.analizar(foto)
+        if (!analisis.veredicto.apta || analisis.puntos == null) {
+            mensajeIdentidad = analisis.veredicto.motivos.joinToString(" ")
+                .ifBlank { "No se vio bien el rostro. Sigues como invitado." }
             if (accion == AccionFoto.RECONOCER) reconocerCon(null, null)
             return
         }
@@ -278,7 +284,7 @@ class MainActivity : ComponentActivity() {
             if (accion == AccionFoto.RECONOCER) reconocerCon(null, null)
             return
         }
-        val embedding = extractorCara.extraer(foto)
+        val embedding = extractorCara.extraer(foto, analisis.puntos)
         when (accion) {
             AccionFoto.REGISTRAR -> {
                 if (embedding != null && recolector.agregarCara(embedding)) {
@@ -289,10 +295,10 @@ class MainActivity : ComponentActivity() {
                     mensajeIdentidad = "Esa muestra de cara no sirvió; inténtalo de nuevo."
                 }
             }
-            AccionFoto.RECONOCER -> {
+            AccionFoto.RECONOCER, AccionFoto.MEDIR -> {
                 caraParaReconocer = embedding
-                mensajeIdentidad = "Cara lista. Ahora habla para completar el reconocimiento."
-                reconocerConVoz()
+                mensajeIdentidad = "Cara lista. Ahora habla durante 5 segundos."
+                reconocerConVoz(medir = accion == AccionFoto.MEDIR)
             }
             AccionFoto.NINGUNA -> Unit
         }
@@ -316,7 +322,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private suspend fun reconocerConVoz() {
+    private suspend fun reconocerConVoz(medir: Boolean = false) {
         val captura = capturarVozOAvisar()
         val embeddingVoz = if (captura != null && extractorVoz.disponible()) {
             extractorVoz.extraer(captura.pcm, captura.frecuenciaHz)
@@ -324,13 +330,19 @@ class MainActivity : ComponentActivity() {
             if (captura != null) mensajeIdentidad = extractorVoz.motivoNoDisponible()
             null
         }
-        reconocerCon(caraParaReconocer, embeddingVoz)
+        if (medir) {
+            // Calibración: solo puntajes, la sesión no se toca.
+            val resultado = perceptor.medir(caraParaReconocer, embeddingVoz)
+            mensajeIdentidad = "Medición (no abre sesión): " + textoPuntajes(resultado)
+        } else {
+            reconocerCon(caraParaReconocer, embeddingVoz)
+        }
         caraParaReconocer = null
     }
 
     private suspend fun capturarVozOAvisar(): CapturadorVoz.Captura? {
-        mensajeIdentidad = "Escuchando… habla durante 3 segundos."
-        val captura = capturadorVoz.capturar(segundos = 3)
+        mensajeIdentidad = "Escuchando… habla durante 5 segundos."
+        val captura = capturadorVoz.capturar(segundos = CapturadorVoz.SEGUNDOS_CAPTURA)
         if (captura == null) {
             mensajeIdentidad = "No pude grabar: revisa el permiso de micrófono. Modo invitado."
             return null
@@ -345,7 +357,18 @@ class MainActivity : ComponentActivity() {
     private fun reconocerCon(cara: Embedding?, voz: Embedding?) {
         val resultado = perceptor.reconocer(cara, voz)
         modoIdentidad = resultado.modo
-        mensajeIdentidad = textoMotivo(resultado.motivo)
+        mensajeIdentidad = textoMotivo(resultado.motivo) + " " + textoPuntajes(resultado)
+    }
+
+    /** Puntajes y umbrales provisionales, para calibrar en el POCO. */
+    private fun textoPuntajes(
+        resultado: com.xalapa.gateboxlauncher.domain.identidad.ResultadoReconocimiento
+    ): String {
+        fun fmt(valor: Float) = String.format(java.util.Locale.US, "%.3f", valor)
+        return "Puntajes: cara " + fmt(resultado.similitudCara) +
+            " (umbral " + fmt(PoliticaIdentidad.UMBRAL_CARA) + "), voz " +
+            fmt(resultado.similitudVoz) +
+            " (umbral " + fmt(PoliticaIdentidad.UMBRAL_VOZ) + ")."
     }
 
     private fun guardarRegistro() {

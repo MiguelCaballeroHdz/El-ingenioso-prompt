@@ -46,6 +46,7 @@ fun IdentidadScreen(
     onRegistrarVoz: () -> Unit,
     onGuardarRegistro: () -> Unit,
     onReconocerme: () -> Unit,
+    onMedir: () -> Unit,
     onCerrarSesion: () -> Unit,
     onBorrarDatos: () -> Unit,
     onVolver: () -> Unit
@@ -111,6 +112,11 @@ fun IdentidadScreen(
         Button(onClick = onReconocerme) {
             Text(stringResource(R.string.identidad_reconocerme))
         }
+        // Calibración: mide puntajes contra el registro sin abrir sesión.
+        Button(onClick = onMedir) {
+            Text(stringResource(R.string.identidad_medir))
+        }
+        Text(stringResource(R.string.identidad_calibracion_texto), color = Color.Gray)
         if (modo == ModoAcceso.DUENO) {
             Button(onClick = onCerrarSesion) {
                 Text(stringResource(R.string.identidad_cerrar_sesion))
@@ -124,6 +130,7 @@ fun IdentidadScreen(
             }
         }
         Spacer(modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.identidad_licencias_modelos), color = Color.Gray)
         Button(onClick = onVolver) { Text(stringResource(R.string.volver)) }
     }
 }

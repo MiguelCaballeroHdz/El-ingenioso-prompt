@@ -4,6 +4,9 @@ android {
     namespace = "com.xalapa.gateboxlauncher"; compileSdk = 34
     defaultConfig { applicationId = "com.xalapa.gateboxlauncher"; minSdk = 26; targetSdk = 34; versionCode = 1; versionName = "0.2.0-launcher" }
     buildFeatures { compose = true }; composeOptions { kotlinCompilerExtensionVersion = "1.5.4" }
+    // Modelos ONNX sin comprimir: el extractor verifica el tamaño exacto
+    // del asset con openFd y ONNX Runtime lee los bytes tal cual.
+    androidResources { noCompress += "onnx" }
 }
 dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
@@ -15,7 +18,13 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.0.0")
     implementation("androidx.work:work-runtime-ktx:2.8.1")
     implementation("com.google.mlkit:face-detection:16.1.5")
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+    // Ruta A (2026-12-11): un solo motor ONNX para SFace + WeSpeaker.
+    // 1.19.2 fijado a propósito: corre los opsets de ambos modelos
+    // (11 y 14), minSdk 21 del AAR (el proyecto usa 26), no agrega
+    // permiso de internet (versiones nuevas sí) y su librería arm64 es
+    // la más ligera de las probadas. Subir de versión exige re-verificar
+    // minSdk, permisos y alineación 16 KB antes de publicar.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("org.jsoup:jsoup:1.16.2")
     implementation("com.google.accompanist:accompanist-permissions:0.32.0")
