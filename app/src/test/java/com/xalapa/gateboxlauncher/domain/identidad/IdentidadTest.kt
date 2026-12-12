@@ -37,6 +37,28 @@ class IdentidadTest {
     }
 
     @Test
+    fun `umbrales provisionales por modelo, no los 0 75 heredados`() {
+        // Cara coseno 0.40 (> 0.363 oficial SFace) y voz 0.60 (> 0.50
+        // provisional WeSpeaker): dueño. Con los viejos 0.75/0.75 esto
+        // rechazaba al dueño casi siempre.
+        val registro = registroValido()
+        val cara = emb(0.40f, 0.9165f, 0f)   // coseno ~0.40 contra (1,0,0)
+        val voz = emb(0.8f, 0.60f, 0f)       // coseno 0.60 contra (0,1,0)
+        assertEquals(ModoAcceso.DUENO, PoliticaIdentidad.reconocer(registro, cara, voz).modo)
+        // Voz 0.40, bajo el provisional: invitado aunque la cara pase.
+        val vozBaja = emb(0.9165f, 0.40f, 0f)
+        val r = PoliticaIdentidad.reconocer(registro, cara, vozBaja)
+        assertEquals(ModoAcceso.INVITADO, r.modo)
+        assertEquals(MotivoIdentidad.VOZ_NO_COINCIDE, r.motivo)
+        // Cara 0.30, bajo el oficial SFace: invitado aunque la voz pase.
+        val caraBaja = emb(0.30f, 0.9539f, 0f)
+        assertEquals(
+            MotivoIdentidad.CARA_NO_COINCIDE,
+            PoliticaIdentidad.reconocer(registro, caraBaja, voz).motivo
+        )
+    }
+
+    @Test
     fun `cara sola no abre el Maestro`() {
         val r = PoliticaIdentidad.reconocer(registroValido(), emb(1f, 0f, 0f), null)
         assertEquals(ModoAcceso.INVITADO, r.modo)
