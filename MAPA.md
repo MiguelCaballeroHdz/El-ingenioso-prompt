@@ -30,7 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: Sprint 3 motor llama.cpp oficial (opción 1 de Miguel) — segundo agente — 2026-12-11
 
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
@@ -79,19 +78,28 @@ EN CURSO: Sprint 3 motor llama.cpp oficial (opción 1 de Miguel) — segundo age
   (639 MB, hash verificado); el Q4_K_M de 484 MB no existe en la
   fuente oficial. Detalle y guía en `SPRINT-3-QWEN-VOSK-TEXTO.md`.
   Sin build confirmado ni prueba en POCO.
+- Motor Qwen con llama.cpp oficial integrado (2026-12-11, rama
+  `sprint-3-motor-llama-cpp` apilada sobre el PR #6, séptimo en la
+  fila, sin fusionar): Miguel eligió la opción 1. llama.cpp tag
+  b13209 (MIT) fuera de git con script + SHA-256 fijado, puente JNI
+  propio con streaming/cancelación/errores en palabras, motor Kotlin
+  con carga perezosa, NDK 26.1.10909125 + CMake 3.22.1 fijados, solo
+  arm64-v8a, contexto 2048/4 hilos/CPU, sampler Qwen3 /no_think.
+  Guía paso a paso y fallos comunes en `MOTOR-LLAMA-CPP.md`. Sprint 3
+  cerrado en código; falta build nativo en PC y prueba en POCO.
 - Avatares en pausa: primero código.
 
 ## Siguiente paso
 
-Miguel autorizó avanzar el Sprint 3 mientras prueba/fusiona la
-cadena anterior; quedó en la rama `sprint-3-qwen-vosk-texto` (sexto
-en la fila). Sigue: revisión del agente principal; build en la PC de
-Miguel tras correr el script de modelos (ahora baja también Vosk y
-Qwen); fusión en orden #1 → #2 → #3 → #4 → #5 → Sprint 3;
-calibración de umbrales cara/voz en el POCO; prueba de texto y de
-Vosk en español en el POCO; y **decisión de runtime de Qwen** entre
-las opciones de `SPRINT-3-QWEN-VOSK-TEXTO.md` para enchufar el motor
-nativo. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+Miguel eligió la opción 1 (llama.cpp oficial) y el motor quedó en la
+rama `sprint-3-motor-llama-cpp` (séptimo en la fila). Sigue: revisión
+del agente principal; en la PC de Miguel instalar NDK 26.1.10909125 +
+CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
+`scripts/descargar-modelos.ps1`, build completo y fusión en orden
+#1 → #2 → #3 → #4 → #5 → #6 → motor; copiar Qwen al POCO y probar
+primera respuesta, velocidad, calor/memoria, invitado sin libro y
+Vosk→Qwen; calibración de umbrales cara/voz. Después, Sprint 4
+(Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -105,11 +113,10 @@ nativo. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
   aquí con datos y margen antes de fijarlos; sin calibrar, los
   provisionales (0.363/0.50) no son garantía.
 - Revisar el borrador de personalidad Quijote.
-- Elegir runtime de Qwen (opciones numeradas en
-  `SPRINT-3-QWEN-VOSK-TEXTO.md`): llama.cpp JNI propio (recomendado),
-  Llamatik, cuantizar a Q4_K_M, o esperar. Sin esa decisión la app
-  conversa por texto/voz pero responde honesto que el modelo local
-  aún no está activo; no simula.
+- Primer build nativo en su PC (NDK/CMake fijados + script de
+  llama.cpp) y prueba Qwen en el POCO según `MOTOR-LLAMA-CPP.md`:
+  primera respuesta, velocidad, calor/memoria y errores tal cual.
+  Runtime ya elegido: opción 1, llama.cpp oficial (2026-12-11).
 
 ## Reglas propias del proyecto
 
@@ -299,6 +306,57 @@ Formato de cada reporte:
   Qwen fuera del APK copiado al teléfono; Vosk small en vez del
   grande de 1.4 GB; /no_think y tope de respuesta; contexto del
   Maestro vacío hasta Sprint 5; motor tras interfaz enchufable.
+
+### 2026-12-11 — segundo agente (Takamura) — Sprint 3 motor llama.cpp
+- Hecho: Miguel eligió la opción 1 (llama.cpp oficial integrado por
+  nosotros). Rama `sprint-3-motor-llama-cpp` apilada sobre
+  `sprint-3-qwen-vosk-texto` (PR #6), séptimo en la fila, sin
+  fusionar. Candado puesto al empezar y retirado al cerrar.
+  llama.cpp tag b13209 (commit a48159cd, MIT verificado en el LICENSE
+  oficial) fuera de git: `scripts/descargar-llama-cpp.ps1`/`.sh`
+  bajan el tarball oficial y verifican SHA-256 fijado
+  (d8d0f74c…), igual que los pesos. Puente JNI propio
+  (`app/src/main/cpp/llama_jni.cpp`): cargar GGUF con mmap, contexto
+  2048, 4 hilos, CPU, sampler temp 0.7/top_p 0.8/top_k 20, streaming
+  por token con prefijo UTF-8 completo, cancelación por bandera +
+  abort callback, contexto limpio por turno (sin memoria entre
+  turnos ni fuga invitado→dueño), errores en palabras. Motor Kotlin
+  `MotorQwenLlama` con carga perezosa y liberación en onDestroy;
+  Conversador con streaming parcial limpio y revisado igual que el
+  final; identidad fail-closed intacta (generar no concede sesión,
+  invitado sin contexto del Maestro, nada se guarda: Sprint 5).
+  Gradle: NDK 26.1.10909125 + CMake 3.22.1 fijados, solo arm64-v8a.
+  Guía `MOTOR-LLAMA-CPP.md` con paso a paso Windows y fallos comunes;
+  licencias MIT/Apache en `LICENCIAS-MODELOS.md` y pantalla.
+- Verificado (y cómo): script .sh corrido de verdad (descarga oficial
+  + hash verificado + extracción + segunda corrida sin bajar nada);
+  llama.cpp b13209 compilado para host en la VM (solo núcleo,
+  estático) y Qwen3-0.6B-Q8_0 oficial (hash 9465e63a… verificado al
+  descargar) generando con el mismo flujo del JNI: carga ~1 s,
+  prompt ChatML de 43 tokens, respuesta en español con bloque think
+  vacío (la limpieza existente lo quita), 18 tokens en 3.21 s
+  (~5.6 tok/s en CPU compartida de la VM, no es el POCO). La prueba
+  cazó un bug real antes de entregar: batch_ext no pone la posición
+  solo y sin fijarla por token Qwen respondía basura; corregido y
+  re-verificado. JNI con chequeo de sintaxis C++17 contra el header
+  real del tag; motor Kotlin compilado contra stub de Android;
+  12 tests puros de conversación OK con kotlinc 1.9.10 + JUnit
+  (10 anteriores + 2 de streaming sin fuga).
+- Pendiente: revisión del agente principal; instalar NDK/CMake y
+  correr scripts en la PC de Miguel; build nativo completo; fusión
+  en orden de la cadena; copiar Qwen al POCO y medir primera
+  respuesta/velocidad/calor/memoria; calibración cara/voz.
+- No probado: compilación Android completa con NDK (sin SDK/NDK en la
+  VM; se verifica en la PC de Miguel), nada en el POCO (latencia real
+  arm64, calor, memoria con 639 MB mapeados, streaming en UI),
+  script .ps1 en Windows (mismo flujo que el .sh verificado, sin
+  correr en Windows), calidad de respuestas más allá de un saludo.
+- Decisiones para revisión: fuente de llama.cpp fuera de git con
+  hash (no submódulo: el conector no crea gitlinks y el patrón ya es
+  el de los pesos); tag b13209 fijado, subir exige re-verificar API;
+  solo arm64-v8a (emulador x86_64 fuera); GGML_NATIVE=OFF (arm64 base,
+  optimizar tras medir en POCO); contexto limpio por turno hasta
+  Sprint 5; semilla aleatoria del sampler; carga perezosa del modelo.
 
 ## Notas de revisión
 
