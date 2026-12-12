@@ -9,10 +9,10 @@ import java.io.File
  *
  * Qwen3-0.6B GGUF oficial (Q8_0, 639 MB) NO va dentro del APK ni en git:
  * se baja con scripts/descargar-modelos.* a modelos-locales/ en la PC y
- * se copia al teléfono (guía en SPRINT-3-QWEN-VOSK-TEXTO.md). Aquí solo
- * se comprueba si el archivo está y si es un GGUF del tamaño fijado; eso
- * NO significa que el motor nativo ya corra (decisión de runtime
- * pendiente). Nada se afirma sin comprobar.
+ * se copia al teléfono (guía en MOTOR-LLAMA-CPP.md). El motor nativo
+ * llama.cpp oficial ya está integrado (MotorQwenLlama); aquí solo se
+ * comprueba si el archivo está y si es un GGUF del tamaño fijado antes
+ * de intentar cargarlo. Nada se afirma sin comprobar.
  */
 object EstadoModelosLocales {
     const val ARCHIVO_QWEN = "Qwen3-0.6B-Q8_0.gguf"
@@ -22,6 +22,23 @@ object EstadoModelosLocales {
 
     data class EstadoQwen(val presente: Boolean, val detalle: String)
 
+    /** Archivo Qwen válido en el teléfono, o null si falta o no es el
+     *  fijado. El motor solo carga desde esta ruta comprobada. */
+    fun rutaQwen(context: Context): File? {
+        val candidatos = listOfNotNull(
+            context.getExternalFilesDir(null)?.let { File(it, "modelos/$ARCHIVO_QWEN") },
+            File(context.filesDir, "modelos/$ARCHIVO_QWEN")
+        )
+        val archivo = candidatos.firstOrNull { it.isFile } ?: return null
+        if (archivo.length() != TAMANO_QWEN) return null
+        val magia = try {
+            archivo.inputStream().use { entrada -> ByteArray(4).also { entrada.read(it) } }
+        } catch (e: Exception) {
+            ByteArray(0)
+        }
+        return if (ValidadorGguf.esGguf(magia)) archivo else null
+    }
+
     fun estadoQwen(context: Context): EstadoQwen {
         val candidatos = listOfNotNull(
             context.getExternalFilesDir(null)?.let { File(it, "modelos/$ARCHIVO_QWEN") },
@@ -30,7 +47,7 @@ object EstadoModelosLocales {
         val archivo = candidatos.firstOrNull { it.isFile }
             ?: return EstadoQwen(
                 false,
-                "Qwen no está en este teléfono todavía (se copia desde tu PC, ver guía Sprint 3)."
+                "Qwen no está en este teléfono todavía (se copia desde tu PC, ver MOTOR-LLAMA-CPP.md)."
             )
         if (archivo.length() != TAMANO_QWEN) {
             return EstadoQwen(
@@ -49,8 +66,8 @@ object EstadoModelosLocales {
         }
         return EstadoQwen(
             true,
-            "Qwen3-0.6B está en el teléfono y es el archivo fijado; " +
-                "falta activar el motor nativo (decisión de runtime)."
+            "Qwen3-0.6B listo en el teléfono con motor llama.cpp; " +
+                "la primera respuesta tarda en cargar el modelo."
         )
     }
 }
