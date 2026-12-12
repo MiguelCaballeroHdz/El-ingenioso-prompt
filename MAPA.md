@@ -30,8 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: integración SFace+WeSpeaker — segundo agente — 2026-12-11
-
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
   la PC de Miguel.
@@ -53,27 +51,42 @@ EN CURSO: integración SFace+WeSpeaker — segundo agente — 2026-12-11
   ONNX listo vía sherpa-onnx u ONNX Runtime). Detalle, descartados,
   costos y plan de calibración en `INVESTIGACION-MODELOS-CARA-VOZ.md`.
   Sin pesos en el repo ni código de reconocimiento integrado.
+- Integración SFace + WeSpeaker hecha (2026-12-11, rama
+  `integracion-sface-wespeaker` apilada sobre el PR #4, sin fusionar;
+  Miguel eligió la opción 1, Ruta A ONNX Runtime único): alineación
+  facial por 5 landmarks ML Kit, fbank Kaldi en Kotlin con paridad
+  probada contra torchaudio, extractores ONNX reales (cara 128-d,
+  voz 256-d), captura de voz de 5 s con 2.5 s de voz neta mínima,
+  umbrales provisionales cara 0.363 / voz 0.50 (sin heredar 0.75/0.75),
+  modo medición para calibrar sin abrir sesión, pesos fuera de git
+  con script de descarga y SHA-256 fijados, licencias y atribución en
+  `LICENCIAS-MODELOS.md`. Detalle y guía en
+  `INTEGRACION-MODELOS-CARA-VOZ.md`. Sin build confirmado ni prueba en
+  POCO: reconocimiento real y calibración quedan pendientes de Miguel.
 - Avatares en pausa: primero código.
 
 ## Siguiente paso
 
-Miguel decide entre las opciones numeradas de
-`INVESTIGACION-MODELOS-CARA-VOZ.md` (recomendada: SFace + WeSpeaker
-ResNet34-LM con ONNX Runtime único). Con la decisión: alineación facial
-por landmarks, runtime, extractores reales y calibración de umbrales en
-el POCO (cierra el reconocimiento real del Sprint 2). Después,
-**Sprint 3: Qwen 0.6B + Vosk + entrada de texto** siempre disponible
-(V2 §14).
+Miguel ya eligió la opción 1 (SFace + WeSpeaker, Ruta A) y la
+integración está en la rama `integracion-sface-wespeaker`. Sigue:
+revisión del agente principal, bajar los pesos con el script en su PC,
+build, fusión en orden #1 → #2 → #3 → #4 → integración, y calibración
+de umbrales en el POCO con modo medición (dueño e impostores adultos
+con consentimiento, solo puntajes) para cerrar el reconocimiento real
+del Sprint 2. Después, **Sprint 3: Qwen 0.6B + Vosk + entrada de
+texto** siempre disponible (V2 §14).
 
 ## Pendientes de Miguel
 
-- Build de PR #1, PR #2 y el PR del Sprint 2 en su PC; prueba de gestos
-  tocando el avatar y de la pantalla Identidad en su POCO (debe vivir en
-  modo invitado y decir por qué, sin fingir reconocimiento).
-- Revisar y fusionar PR #1, luego PR #2 y luego el del Sprint 2 (en ese
-  orden, van apilados).
-- Decidir con el agente principal el modelo de embeddings cara+voz
-  entre las opciones de `INVESTIGACION-MODELOS-CARA-VOZ.md`.
+- Build de la cadena en su PC tras bajar los pesos con
+  `scripts/descargar-modelos.ps1` (hash verificado); prueba de gestos
+  y de Identidad en su POCO: registro 3+3, reconocerme, medición de
+  calibración con impostores adultos con consentimiento y borrado.
+- Revisar y fusionar en orden PR #1 → #2 → #3 → #4 → integración
+  SFace+WeSpeaker (van apilados).
+- Calibrar umbrales cara/voz con los puntajes del POCO y anotarlos
+  aquí con datos y margen antes de fijarlos; sin calibrar, los
+  provisionales (0.363/0.50) no son garantía.
 - Revisar el borrador de personalidad Quijote.
 
 ## Reglas propias del proyecto
@@ -184,6 +197,49 @@ Formato de cada reporte:
 - No probado: latencia/tamaño en el POCO, conversión SFace a TFLite,
   cuantización, EER en español, respuesta de OpenCV sobre procedencia
   de SFace (issue #313), precios de licencias pagadas.
+
+### 2026-12-11 — segundo agente (Takamura) — integración SFace+WeSpeaker
+- Hecho: Miguel eligió la opción 1 (SFace + WeSpeaker ResNet34-LM,
+  Ruta A: ONNX Runtime único + fbank propio). Rama
+  `integracion-sface-wespeaker` apilada sobre `docs-modelos-cara-voz`
+  (PR #4), quinto en la fila, sin fusionar. Candado puesto al empezar
+  y retirado al cerrar. Alineación facial por 5 landmarks ML Kit a la
+  plantilla 112×112 (puro, probado), fbank Kaldi en Kotlin (80 bins,
+  25/10 ms, Hamming, CMN) con paridad contra torchaudio, extractores
+  ONNX reales cara 128-d / voz 256-d con fail-closed si falta el peso
+  o no es el archivo fijado, captura de voz de 5 s con 2.5 s de voz
+  neta mínima, umbrales provisionales cara 0.363 (oficial SFace) /
+  voz 0.50 (sin heredar 0.75/0.75), consistencia de registro por
+  señal, modo medición que nunca concede sesión, puntajes visibles al
+  reconocer, pesos fuera de git con scripts de descarga + SHA-256
+  fijados, `LICENCIAS-MODELOS.md` con atribución CC-BY-4.0 y
+  Apache-2.0, guía `INTEGRACION-MODELOS-CARA-VOZ.md`. TensorFlow Lite
+  fuera de dependencias. Garantías del Sprint 2 intactas.
+- Verificado (y cómo): 28 tests puros OK con kotlinc + JUnit
+  (identidad, calidad, alineación sintética, paridad fbank contra
+  torchaudio con tolerancia 0.02 declarada). ONNX corridos en la VM
+  con entradas sintéticas: SFace [1,3,112,112]→[1,128] finito y
+  determinista; WeSpeaker fbank [1,498,80]→256-d finito, coseno 0.86
+  voces sintéticas parecidas y 0.26 distinta (formas y archivos, no
+  personas reales). Hashes/tamaños de ambos pesos verificados al
+  descargar de la fuente oficial y con el script de descarga probado
+  en copia temporal. XML de strings válido.
+- Pendiente: revisión del agente principal; bajar pesos y build en la
+  PC de Miguel; fusión en orden #1→#2→#3→#4→integración; calibración
+  de umbrales en el POCO; captura frontal guiada; pantalla legal
+  completa antes de cobrar; procedencia SFace (issue #313) si se
+  quiere cero sombra.
+- No probado: compilación de la app (sin SDK en la VM; ONNX Runtime
+  1.19.2 con AGP 8.2/Kotlin 1.9.10/compileSdk 34 se verifica en PC),
+  nada en el POCO (cámara, landmarks reales, micrófono, latencia,
+  tamaño APK, Keystore), reconocimiento real ni umbrales en español
+  mexicano. La nariz de ML Kit es base y la plantilla espera punta:
+  primer sospechoso si los puntajes de cara salen bajos.
+- Decisiones para revisión: ORT 1.19.2 fijado (minSdk AAR 21, sin
+  permiso internet, arm64 ligero); pesos fuera de git y verificación
+  de tamaño exacto en la app (hash en el script); umbrales
+  provisionales 0.363/0.50 y consistencia cara 0.50/voz 0.60; voz
+  neta estimada por ventanas RMS; modo medición sin sesión.
 
 ## Notas de revisión
 
