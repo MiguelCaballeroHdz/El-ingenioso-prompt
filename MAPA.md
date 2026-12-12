@@ -1,7 +1,5 @@
 # MAPA — El-ingenioso-prompt
 
-EN CURSO: investigación de modelos de embeddings cara+voz (licencias comerciales verificadas) — segundo agente — 2026-12-11
-
 ## Qué es
 
 Compañero local que vive en el teléfono (launcher/widget) con memoria en
@@ -46,14 +44,24 @@ primero y lo financia.
   toca el Maestro y pantalla de identidad. **Sin modelo de embeddings
   todavía**: sin modelo la app vive en modo invitado y lo dice; no se
   simula reconocimiento. Detalle en `SPRINT-2-RECONOCIMIENTO.md`.
+- Investigación de modelos cara+voz hecha (2026-12-11, rama
+  `docs-modelos-cara-voz` apilada sobre el PR #3, sin fusionar):
+  recomendación SFace (OpenCV Zoo, Apache-2.0 sobre los pesos, con
+  hueco de procedencia documentado) + WeSpeaker ResNet34-LM (CC-BY-4.0,
+  ONNX listo vía sherpa-onnx u ONNX Runtime). Detalle, descartados,
+  costos y plan de calibración en `INVESTIGACION-MODELOS-CARA-VOZ.md`.
+  Sin pesos en el repo ni código de reconocimiento integrado.
 - Avatares en pausa: primero código.
 
 ## Siguiente paso
 
-Elegir modelo de embeddings cara+voz con licencia comercial verificada
-y calibrar umbrales en el POCO (cierra el reconocimiento real del
-Sprint 2). Después, **Sprint 3: Qwen 0.6B + Vosk + entrada de texto**
-siempre disponible (V2 §14).
+Miguel decide entre las opciones numeradas de
+`INVESTIGACION-MODELOS-CARA-VOZ.md` (recomendada: SFace + WeSpeaker
+ResNet34-LM con ONNX Runtime único). Con la decisión: alineación facial
+por landmarks, runtime, extractores reales y calibración de umbrales en
+el POCO (cierra el reconocimiento real del Sprint 2). Después,
+**Sprint 3: Qwen 0.6B + Vosk + entrada de texto** siempre disponible
+(V2 §14).
 
 ## Pendientes de Miguel
 
@@ -62,7 +70,8 @@ siempre disponible (V2 §14).
   modo invitado y decir por qué, sin fingir reconocimiento).
 - Revisar y fusionar PR #1, luego PR #2 y luego el del Sprint 2 (en ese
   orden, van apilados).
-- Decidir con el agente principal el modelo de embeddings cara+voz.
+- Decidir con el agente principal el modelo de embeddings cara+voz
+  entre las opciones de `INVESTIGACION-MODELOS-CARA-VOZ.md`.
 - Revisar el borrador de personalidad Quijote.
 
 ## Reglas propias del proyecto
@@ -149,6 +158,30 @@ Formato de cada reporte:
   calibrar; cara Y voz obligatorias y contexto sin voto; sesión dueño
   de 5 minutos; foto por miniatura de la cámara del sistema hasta que
   exista modelo y captura frontal guiada.
+
+### 2026-12-11 — segundo agente (Takamura) — investigación de modelos
+- Hecho: investigación de modelos de embeddings cara+voz en rama
+  `docs-modelos-cara-voz` apilada sobre `sprint-2-reconocimiento`
+  (PR #3), a petición de Miguel mientras prueba/fusiona. Documento
+  `INVESTIGACION-MODELOS-CARA-VOZ.md` con recomendación (SFace OpenCV
+  Zoo Apache-2.0 + WeSpeaker ResNet34-LM CC-BY-4.0), alternativas
+  (AuraFace-v1, TitaNet-Small, CAM++ en_voxceleb, licencia pagada),
+  descartados con motivo, costo de integración, plan de calibración
+  fail-closed y opciones numeradas. Candado puesto al empezar y
+  retirado al cerrar. No se subieron pesos ni se integró código.
+- Verificado (y cómo): licencias de código y de pesos por separado en
+  fuentes primarias (repos oficiales, model cards, directorios de
+  modelos) con URLs en el documento; restricciones reales leídas del
+  PR #3 (minSdk 26, TFLite 2.14, cara 112×112 [-1, 1] sin alineación,
+  voz PCM 16 kHz 3 s). Hallazgos clave: casi todo modelo de cara famoso
+  es non-commercial en pesos; VoxCeleb es CC-BY-4.0 comercial; todos
+  los candidatos de cara exigen alineación por landmarks que hoy no
+  existe; los umbrales 0.75/0.75 no se heredan.
+- Pendiente: decisión de Miguel/agente principal entre las opciones;
+  con ella, slice de alineación + runtime + extractores + calibración.
+- No probado: latencia/tamaño en el POCO, conversión SFace a TFLite,
+  cuantización, EER en español, respuesta de OpenCV sobre procedencia
+  de SFace (issue #313), precios de licencias pagadas.
 
 ## Notas de revisión
 
