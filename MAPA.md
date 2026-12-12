@@ -1,5 +1,7 @@
 # MAPA — El-ingenioso-prompt
 
+EN CURSO: investigación de modelos de embeddings cara+voz (licencias comerciales verificadas) — segundo agente — 2026-12-11
+
 ## Qué es
 
 Compañero local que vive en el teléfono (launcher/widget) con memoria en
