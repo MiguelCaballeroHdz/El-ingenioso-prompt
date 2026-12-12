@@ -35,6 +35,9 @@ import com.xalapa.gateboxlauncher.ui.avatar.nombreGesto
  * - Modo discreto: solo texto, sin adornos.
  * - Sprint 1: el avatar con los 5 gestos del V2 §5 (respira, parpadea, cambia
  *   de gesto al tocarlo). En modo discreto no se muestra.
+ * - Sprint 2: el modo de identidad real (dueño/invitado) siempre visible y
+ *   botón Identidad. Por defecto invitado: el Maestro no se abre sin
+ *   reconocimiento cara+voz (V2 §8).
  */
 @Composable
 fun LauncherScreen(
@@ -47,7 +50,9 @@ fun LauncherScreen(
     modoSeguro: Boolean,
     estadoAvatar: Estado,
     personaje: String,
+    identidadTexto: String,
     onAvatarClick: () -> Unit,
+    onIdentidad: () -> Unit,
     onAjustes: () -> Unit,
     onSalir: () -> Unit,
     onAbrirAjustesSistema: () -> Unit,
@@ -118,6 +123,8 @@ fun LauncherScreen(
                 )
             }
             Text(estadoPermisos, color = Color.White)
+            // Sprint 2: modo de identidad siempre a la vista.
+            Text(identidadTexto, color = Color(0xFFD4AF37))
             if (permisosPermanentes.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(stringResource(R.string.permisos_bloqueados), color = Color(0xFFFF8A80))
@@ -139,6 +146,8 @@ fun LauncherScreen(
                         Text(stringResource(R.string.dock_sprint6), color = Color.White)
                     }
                     Row {
+                        Button(onClick = onIdentidad) { Text(stringResource(R.string.identidad_boton)) }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Button(onClick = onAjustes) { Text(stringResource(R.string.ajustes)) }
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(onClick = onSalir) { Text(stringResource(R.string.salir)) }
@@ -154,6 +163,8 @@ fun LauncherScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     Row {
+                        Button(onClick = onIdentidad) { Text(stringResource(R.string.identidad_boton)) }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Button(onClick = onAjustes) { Text(stringResource(R.string.ajustes)) }
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(onClick = onSalir) { Text(stringResource(R.string.salir)) }

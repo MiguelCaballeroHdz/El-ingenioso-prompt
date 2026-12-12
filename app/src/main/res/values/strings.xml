@@ -19,7 +19,7 @@
     <string name="modo_seguro_texto">Puedes volver al launcher del sistema o reintentar. Si reintentas y vuelve a fallar, el contador se activa de nuevo.</string>
     <string name="dock_sprint6">Dock de apps (Sprint 6)</string>
     <string name="acerca_de_texto">El Ingenioso Prompt — versión %1$s</string>
-    <string name="acerca_de_modelo">Sprint 1: avatar con 5 gestos. El modelo local (Qwen) es Sprint 3.</string>
+    <string name="acerca_de_modelo">Sprint 2: identidad cara+voz con modo invitado. El modelo local (Qwen) es Sprint 3.</string>
     <!-- Sprint 1: gestos del avatar (V2 §5). Tocar el avatar recorre los gestos. -->
     <string name="gesto_actual">Gesto: %1$s</string>
     <string name="gesto_toca_avatar">Toca el avatar para probar el siguiente gesto</string>
@@ -29,4 +29,23 @@
     <string name="gesto_pensando">Pensando</string>
     <string name="gesto_contestando">Contestando</string>
     <string name="gesto_durmiendo">Durmiendo</string>
+    <!-- Sprint 2: identidad cara+voz con modo invitado (V2 §8) -->
+    <string name="identidad_boton">Identidad</string>
+    <string name="identidad_titulo">Identidad: cara + voz</string>
+    <string name="identidad_modo_dueno">Modo dueño: puedes ver y guardar en tu libro.</string>
+    <string name="identidad_modo_invitado">Modo invitado: no se ve ni se guarda nada en el libro.</string>
+    <string name="identidad_con_registro">Ya hay un registro guardado en este teléfono.</string>
+    <string name="identidad_sin_registro">Todavía no hay registro en este teléfono.</string>
+    <string name="identidad_consentimiento_texto">Tu cara y tu voz son datos sensibles. Solo se guardan vectores (embeddings) cifrados en este teléfono, nunca fotos ni audios, y nada sale del teléfono. Puedes borrarlos cuando quieras. Los menores nunca se registran.</string>
+    <string name="identidad_consentimiento">Acepto registrar mi cara y mi voz en este teléfono</string>
+    <string name="identidad_mayoria_edad">Declaro que soy mayor de edad</string>
+    <string name="identidad_muestras">Muestras: cara %1$d/%2$d · voz %3$d/%4$d</string>
+    <string name="identidad_registrar_cara">Muestra de cara</string>
+    <string name="identidad_registrar_voz">Muestra de voz</string>
+    <string name="identidad_guardar_registro">Guardar registro</string>
+    <string name="identidad_reconocerme">Reconocerme (cara + voz)</string>
+    <string name="identidad_cerrar_sesion">Volver a invitado</string>
+    <string name="identidad_borrar_datos">Borrar mis datos biométricos</string>
+    <string name="identidad_launcher_dueno">Identidad: dueño</string>
+    <string name="identidad_launcher_invitado">Identidad: invitado</string>
 </resources>
