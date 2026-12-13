@@ -67,6 +67,15 @@ para `/no_think`), tope 256 tokens por respuesta.
 
 ## Fallos comunes del primer build nativo
 
+- **Plugin de Android no encontrado** (`com.android.application` was
+  not found, buscado solo en Gradle Central Plugin Repository):
+  settings.gradle.kts no declara repositorios. El plugin vive en
+  Google Maven. Arreglo (ya aplicado en la rama del cableado de
+  Numi): pluginManagement y dependencyResolutionManagement con
+  google() y mavenCentral() en settings.gradle.kts. Hallazgo del
+  primer build en la PC de Miguel (2026-12-12). El repo aún no trae
+  gradle wrapper: se compila con el Gradle de Android Studio.
+
 - **"Falta llama.cpp en app/src/main/cpp/llama.cpp"**: no corriste el
   paso 2, o lo corriste en otra copia del proyecto. Corre el script
   desde la raíz de esta copia.
