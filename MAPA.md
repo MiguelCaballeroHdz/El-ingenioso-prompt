@@ -30,7 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: avatares ilustrados góticos de Quijote, Dulcinea y Mist (ilustraciones + cableado) — segundo agente — 2026-12-13
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
@@ -87,7 +86,8 @@ EN CURSO: avatares ilustrados góticos de Quijote, Dulcinea y Mist (ilustracione
   arm64-v8a, contexto 2048/4 hilos/CPU, sampler Qwen3 /no_think.
   Guía paso a paso y fallos comunes en `MOTOR-LLAMA-CPP.md`. Sprint 3
   cerrado en código; falta build nativo en PC y prueba en POCO.
-- Avatares en pausa: primero código.
+- Avatares en pausa: primero código. (Superado el 2026-12-13 por
+  los avatares ilustrados góticos, ver abajo.)
 - Personaje Numi registrado en código (2026-12-12, rama
   `personaje/numi-registro` apilada sobre el PR #7, sin fusionar):
   definición del PR #8 absorbida en la cadena (personality.json +
@@ -128,6 +128,28 @@ EN CURSO: avatares ilustrados góticos de Quijote, Dulcinea y Mist (ilustracione
   baje la corrección, la mezcle en local, corra pruebas y build
   debug, y avise cuándo conectar el POCO (desconectado al último
   reporte). Pruebas: 0 ejecutadas hasta hoy.
+- Avatares ilustrados góticos cableados (2026-12-13, rama
+  `personaje/avatares-goticos` apilada sobre `personaje/numi-avatar`,
+  PR décimo en la fila, sin fusionar): Quijote joven y gallardo con
+  armadura oscura y cabeza descubierta (sin bacía, decisión de
+  Miguel), Dulcinea como chica en sus 20 estilo Ramona Flowers y
+  Mist como niña de unos 15 estilo Wendy de Fairy Tail en versión
+  mensajera de caballería (capa con broche, armadura ligera, bufanda
+  de viento), anime de los 90 gótico sobre catedral en ruinas. Cada
+  uno con 5 expresiones (reposo, hablando, feliz, parpadeo,
+  pensando) en webp 1024×1024 en `assets/personajes/<id>/`.
+  AvatarView generalizado: `expresionAvatar` mapea gesto →
+  expresión y la carga es por id de personaje, con el busto
+  vectorial de respaldo si la imagen falta o no decodifica; la
+  prueba se renombró a ExpresionAvatarTest con el mismo mapeo. Las
+  primeras versiones de Dulcinea (dama madura) y Mist (escudera)
+  quedaron descartadas por dirección de Miguel y fueron
+  reemplazadas en la misma rama antes del PR. Gate de compilación,
+  instalación y arranque ya pasado en el POCO el 2026-12-13 con la
+  punta anterior (captura de Miguel: Numi en gesto Contestando,
+  identidad invitado, Vosk listo, Qwen aún sin copiar); falta el
+  reporte completo de opencode con conteo de pruebas y probar
+  estos avatares en PC/POCO.
 
 ## Siguiente paso
 
@@ -140,7 +162,7 @@ CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
 Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
 registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
-La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras las correcciones del primer build (target JVM, par Kotlin/Compose y tipos en permisos y extractor, 2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras las correcciones del primer build (target JVM, par Kotlin/Compose y tipos en permisos y extractor, 2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. La cadena suma los avatares ilustrados góticos de Quijote, Dulcinea y Mist tras el cableado de Numi (PR décimo, rama `personaje/avatares-goticos`): opencode baja esa punta, mezcla en local las ilustraciones de Numi del PR #10 conservando este MAPA sin subir la mezcla, corre pruebas y build, instala en el POCO y prueba con toque largo los 4 personajes y sus expresiones por gesto (reposo/parpadeo, pensando, hablando, feliz al guardar, parpadeo al dormir) con recorte circular; fusión en orden #1 → #2 → #3 → #4 → #5 → #6 → #7 → #9 → #11 → avatares góticos, #10 a main al final y cierre del #8. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -598,6 +620,78 @@ Formato de cada reporte:
   Android de este lado: pueden aparecer más errores de este tipo
   conforme la compilación avance, y se corrigen igual, en esta
   rama y con reporte.
+
+### 2026-12-13 — segundo agente (Takamura) — avatares ilustrados góticos (Quijote, Dulcinea y Mist)
+
+- Hecho: a petición de Miguel (la imagen bot genérica no le
+  gustaba), avatares ilustrados anime de los 90, góticos y de
+  caballería, cableados en rama `personaje/avatares-goticos`
+  apilada sobre `personaje/numi-avatar` (punta 0b94683 al empezar,
+  sin candado vigente; candado puesto y retirado al cerrar).
+  Quijote joven y gallardo con armadura oscura, ambiente de
+  catedral gótica sombría y cabeza descubierta (Miguel pidió
+  quitar la bacía de Mambrino tras verla). Dulcinea y Mist se
+  pulieron aparte por decisión de Miguel: Dulci es chica en sus
+  20 estilo Ramona Flowers (bob azul verdoso con mechones rosa,
+  morral de mensajera, toque de armadura; Miguel la aprobó como
+  perfecta) y Mist es niña de unos 15 estilo Wendy de Fairy Tail
+  en versión mensajera de caballería (coletas azules, capa con
+  broche de espadas cruzadas, hombrera y brazales ligeros, bufanda
+  de viento; Miguel corrigió dos rondas: menos vagabunda y menos
+  marinero). Cada personaje trae 5 expresiones (reposo, hablando,
+  feliz, parpadeo, pensando) en webp 1024×1024 recortadas al
+  rostro para el círculo del avatar, en
+  `app/src/main/assets/personajes/<id>/`. Cableado: AvatarView
+  generalizado — `expresionNumi` pasa a `expresionAvatar` con el
+  mismo mapeo gesto → expresión y la carga de imagen es por id de
+  personaje (`personajes/<id>/<expresión>.webp`), con el busto
+  vectorial de respaldo si la imagen falta o no decodifica; la
+  prueba se renombró de ExpresionNumiTest a ExpresionAvatarTest
+  con las mismas aserciones. Las primeras versiones de Dulcinea
+  (dama madura) y Mist (escudera) alcanzaron a subirse a la rama
+  antes del cambio de plan de Miguel y fueron reemplazadas por
+  las pulidas con los mismos nombres de archivo antes de abrir el
+  PR; el historial de la rama conserva esos commits v1.
+- Verificado (y cómo): cada imagen base y la hoja de contacto de
+  las 15 expresiones finales revisadas visualmente por el segundo
+  agente (expresiones distinguibles, rostros centrados para el
+  recorte circular, sin texto); tamaños y dimensiones comprobados
+  por script (1024×1024 webp, ~110–150 KB por imagen); código
+  leído en la rama (mapeo y carga en AvatarView, sin referencias
+  restantes a `expresionNumi`/`bitmapNumi`); rama y commits
+  confirmados en GitHub por lectura de vuelta. Contexto de gates:
+  el gate de compilación, instalación y arranque ya constaba
+  pasado el 2026-12-13 con la punta anterior por captura de
+  Miguel en su POCO X7 Pro (Numi en gesto Contestando, identidad
+  invitado, Vosk en español listo, mensaje honesto de Qwen aún sin
+  copiar); ese gate no cubre este slice.
+- Pendiente: opencode baja la punta de `personaje/avatares-goticos`,
+  mezcla en local las ilustraciones de Numi del PR #10
+  conservando este MAPA sin subir la mezcla, corre las pruebas
+  unitarias (con el conteo completo que aún falta del gate
+  anterior) y el build debug, instala en el POCO y prueba con
+  toque largo los 4 personajes y sus expresiones por gesto,
+  recorte circular y respiración; copiar Qwen al POCO y gates de
+  uso (respuesta real, Vosk en español mexicano, identidad y
+  medición, invitado sin libro, calor/memoria) según la hoja de
+  prueba; revisión del agente principal y fusión en orden
+  #1 → #2 → #3 → #4 → #5 → #6 → #7 → #9 → #11 → este PR, #10 a
+  main al final y cierre del #8.
+- No probado: compilación de este slice (la VM del segundo agente
+  no tiene Java, Gradle ni SDK de Android; el cambio de código es
+  un renombre y una generalización de carga sin dependencias
+  nuevas), pruebas unitarias de este slice (0 ejecutadas de este
+  lado), y nada en la PC ni en el POCO de Miguel con los avatares
+  nuevos (expresiones por gesto, recorte, memoria con 15 imágenes
+  nuevas de ~1.7 MB en total).
+- Decisiones para revisión: diseños aprobados por Miguel en
+  rondas (Quijote sin bacía; Dulci Ramona en sus 20; Mist Wendy
+  de caballería limpia); generalizar la carga ilustrada a todo
+  personaje en vez de dejarla solo para Numi; ESCUCHANDO,
+  GUARDANDO y DURMIENDO siguen sin ilustración propia (reposo,
+  feliz y parpadeo respectivamente), como ya estaba anotado para
+  Numi; Numi conserva su estilo ilustrado anterior (no se
+  re-estiló al gótico; si Miguel quiere, es otro slice).
 
 ## Notas de revisión
 
