@@ -131,6 +131,20 @@ para `/no_think`), tope 256 tokens por respuesta.
   Si subes Kotlin o el compilador de Compose, mueve ambos según la
   tabla oficial.
 
+- **Errores de tipos al compilar el código** (el lanzador de
+  permisos declarado con dos tipos y la corrutina del detector de
+  rostros sin retorno inferible, con landmarks sin parámetro como
+  consecuencia): el código de los sprints se escribió y probó en
+  host, pero nunca había compilado contra Android, así que el
+  primer build puede ir destapando errores de este tipo conforme
+  avanza. Arreglos (ya aplicados en la rama del cableado de Numi,
+  2026-12-13): el lanzador de RequestMultiplePermissions lleva un
+  solo tipo, el arreglo de permisos (el mapa de resultados llega
+  por el callback), y el resultado del detector queda tipado
+  explícito como lista de rostros de ML Kit. Si aparece otro error
+  de compilación, repórtalo tal cual con archivo y línea: se
+  corrige en la rama, sin tocar código de tu lado para que pase.
+
 ## Qué NO hace todavía (honesto)
 
 - No recuerda entre turnos ni entre sesiones: cada respuesta parte de

@@ -30,7 +30,7 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: quinto fallo de primer build (tipos en PermissionManager y Extractores) — segundo agente — 2026-12-13
+
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
@@ -118,9 +118,16 @@ EN CURSO: quinto fallo de primer build (tipos en PermissionManager y Extractores
   compilar porque exige Kotlin 1.9.20 y el build raíz fijaba
   1.9.10. Kotlin sube a 1.9.20, par oficial de la tabla
   Compose-Kotlin, sin suppressKotlinVersionCompatibilityCheck.
-  Falta que opencode baje la corrección, la mezcle en local, corra
-  pruebas y build debug, y avise cuándo conectar el POCO.
-  Pruebas: 0 ejecutadas hasta hoy (bloqueos de compilación).
+- Quinto fallo del primer build corregido (2026-12-13): ya con el
+  par Kotlin/Compose alineado, la compilación llegó al código y
+  tronó en dos tipos: el lanzador de permisos declarado con dos
+  tipos de una API anterior (queda con uno, el arreglo de
+  permisos) y el retorno del detector de rostros sin tipo
+  inferible (queda explícito como lista de rostros de ML Kit; los
+  landmarks sin parámetro eran consecuencia). Falta que opencode
+  baje la corrección, la mezcle en local, corra pruebas y build
+  debug, y avise cuándo conectar el POCO (desconectado al último
+  reporte). Pruebas: 0 ejecutadas hasta hoy.
 
 ## Siguiente paso
 
@@ -133,7 +140,7 @@ CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
 Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
 registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
-La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras las correcciones del target JVM y del par Kotlin/Compose (2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras las correcciones del primer build (target JVM, par Kotlin/Compose y tipos en permisos y extractor, 2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -546,6 +553,51 @@ Formato de cada reporte:
   de Compose quedan en la misma línea 1.5.4 y el par es el
   documentado. Sin suppressKotlinVersionCompatibilityCheck: el
   arreglo alinea versiones, no oculta el chequeo.
+
+### 2026-12-13 — segundo agente (Takamura) — quinto fallo de primer build (tipos en permisos y extractor)
+
+- Hecho: opencode corrió la continuación con Kotlin 1.9.20 y la
+  compilación avanzó hasta el código, donde tronó en dos tipos.
+  Uno: el lanzador de permisos estaba declarado con dos tipos
+  (entrada y salida) de una API anterior; queda con un solo tipo,
+  el arreglo de permisos que usa RequestMultiplePermissions, y
+  MainActivity ya pasaba el lanzador correcto, sin tocarlo. Dos:
+  el detector de rostros reanudaba su corrutina con la lista de
+  rostros de ML Kit en el éxito y una lista vacía sin tipo en el
+  fallo, y el compilador no infería el retorno; el resultado
+  queda tipado explícito como lista de rostros de ML Kit. Los dos
+  «Unresolved reference: it» de los landmarks eran consecuencia
+  de lo anterior, no un error independiente. Estado reportado
+  por opencode: 0 pruebas ejecutadas, sin APK, POCO desconectado,
+  código sin tocar de su lado. Fallo y arreglo documentados
+  también en MOTOR-LLAMA-CPP.md. Candado puesto al empezar y
+  retirado al cerrar.
+- Verificado (y cómo): los tres puntos leídos en el código de la
+  rama (declaración del lanzador en PermissionManager, corrutina
+  del detector y lambda de landmarks en Extractores) y el
+  lanzador real confirmado en MainActivity
+  (RequestMultiplePermissions); búsqueda en todo el código: una
+  sola declaración de lanzador con dos tipos y una sola
+  suspendCancellableCoroutine; punta confirmada en 0815152 antes
+  de empezar, sin candado vigente, y los dos archivos con el
+  mismo contenido en GitHub que en local. La compilación no se
+  verificó de este lado: la VM no tiene Java, Gradle ni SDK de
+  Android.
+- Pendiente: opencode baja esta corrección, la mezcla en local
+  conservando ilustraciones y este MAPA, corre las pruebas
+  unitarias y el build debug, y avisa a Miguel cuándo conectar el
+  POCO para instalar y abrir. Después, gates en POCO según la hoja
+  de prueba y fusión en orden.
+- No probado: pruebas unitarias (0 ejecutadas hasta hoy: el
+  bloqueo sigue siendo de compilación), APK (no generado), nada
+  en PC ni en POCO tras esta corrección.
+- Decisiones para revisión: ninguna de fondo; son dos ajustes de
+  tipos que no cambian comportamiento (el lanzador ya recibía el
+  arreglo correcto y el detector ya devolvía la lista de
+  rostros). El código de los sprints nunca había compilado contra
+  Android de este lado: pueden aparecer más errores de este tipo
+  conforme la compilación avance, y se corrigen igual, en esta
+  rama y con reporte.
 
 ## Notas de revisión
 
