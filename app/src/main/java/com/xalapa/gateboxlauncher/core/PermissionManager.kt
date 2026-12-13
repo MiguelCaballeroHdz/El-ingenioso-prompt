@@ -55,8 +55,14 @@ class PermissionManager(private val activity: Activity) {
             !ActivityCompat.shouldShowRequestPermissionRationale(activity, permiso)
     }
 
-    /** Lanza la petición solo por los que faltan. Si no falta ninguno, no hace nada. */
-    fun solicitarSiFaltan(lanzador: ActivityResultLauncher<Array<String>, Map<String, Boolean>>) {
+    /**
+     * Lanza la petición solo por los que faltan. Si no falta ninguno, no hace nada.
+     * El lanzador de RequestMultiplePermissions lleva un solo tipo, el
+     * arreglo de permisos; el mapa de resultados llega por el callback
+     * de MainActivity. (Quinto fallo de primer build, 2026-12-13: la
+     * declaración con dos tipos era de una API anterior y no compilaba.)
+     */
+    fun solicitarSiFaltan(lanzador: ActivityResultLauncher<Array<String>>) {
         val faltantes = permisosFaltantes()
         if (faltantes.isNotEmpty()) {
             lanzador.launch(faltantes.toTypedArray())
