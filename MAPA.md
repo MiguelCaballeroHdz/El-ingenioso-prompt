@@ -30,8 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: registro de Numi en código (personaje válido + colores + pruebas) — segundo agente — 2026-12-12
-
 
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
@@ -90,6 +88,15 @@ EN CURSO: registro de Numi en código (personaje válido + colores + pruebas) �
   Guía paso a paso y fallos comunes en `MOTOR-LLAMA-CPP.md`. Sprint 3
   cerrado en código; falta build nativo en PC y prueba en POCO.
 - Avatares en pausa: primero código.
+- Personaje Numi registrado en código (2026-12-12, rama
+  `personaje/numi-registro` apilada sobre el PR #7, sin fusionar):
+  definición del PR #8 absorbida en la cadena (personality.json +
+  voice.json, numerología pitagórica honesta, voz neutra sintetizada);
+  `numi` es personaje válido en AnimadorAvatar con colores propios
+  (verde azulado) en AvatarView y prueba actualizada. El selector de
+  personaje sigue siendo Sprint 6: registrarla no la hace elegible
+  todavía en pantalla. Al fusionar esta cadena, el PR #8 queda sin
+  cambios que aportar y se cierra.
 
 ## Siguiente paso
 
@@ -100,8 +107,9 @@ CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 `scripts/descargar-modelos.ps1`, build completo y fusión en orden
 #1 → #2 → #3 → #4 → #5 → #6 → motor; copiar Qwen al POCO y probar
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
-Vosk→Qwen; calibración de umbrales cara/voz. Después, Sprint 4
-(Catalejo + clima/tráfico) según V2 §14.
+Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
+registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
+Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -359,6 +367,40 @@ Formato de cada reporte:
   solo arm64-v8a (emulador x86_64 fuera); GGML_NATIVE=OFF (arm64 base,
   optimizar tras medir en POCO); contexto limpio por turno hasta
   Sprint 5; semilla aleatoria del sampler; carga perezosa del modelo.
+
+### 2026-12-12 — segundo agente (Takamura) — registro de Numi
+
+- Hecho: Miguel avisó que El-ingenioso-prompt recibió una
+  actualización directa en Git (PR #8, personaje Numi desde main) y
+  eligió registrarla en código ahora. Rama `personaje/numi-registro`
+  apilada sobre `sprint-3-motor-llama-cpp` (PR #7), candado puesto y
+  retirado. La definición de Numi del PR #8 (personality.json +
+  voice.json) se absorbió en esta rama para que la cadena quede
+  completa en un solo orden de fusión; `numi` entró a
+  PERSONAJES_VALIDOS de AnimadorAvatar, con colores propios en
+  AvatarView (primario verde azulado 0xFF2EC4B6, fondo 0xFF0E2A2E,
+  distintos de mist violeta, dulcinea rosa y quijote dorado) y la
+  prueba de setPersonaje actualizada a los 4 personajes.
+- Verificado y cómo: lectura de vuelta de la rama en GitHub (diff
+  contra la punta del PR #7: solo los 5 archivos esperados más este
+  MAPA); personality.json parsea sin error; los únicos puntos del
+  código que enumeran personajes son PERSONAJES_VALIDOS y
+  coloresPersonaje, ambos actualizados (búsqueda en todo app/src).
+  Los personality.json todavía no los lee ningún código: la
+  personalidad activa sigue saliendo del doble prompt, así que el
+  registro prepara el terreno sin cambiar el comportamiento visible.
+- Pendiente: revisión del agente principal; fusión en orden de la
+  cadena completa con este registro al final; al fusionar, cerrar el
+  PR #8 (su contenido ya viaja en la cadena); el selector de
+  personaje es Sprint 6, así que Numi no se puede elegir en pantalla
+  hasta ese sprint; calibración de su voz (pitch 1 provisional).
+- No probado: compilación de la app (sin SDK en la VM; la prueba
+  actualizada corre en la PC de Miguel con el resto de la cadena),
+  nada en el POCO (colores en pantalla, activación real de Numi).
+- Decisiones para revisión: colores de Numi elegidos por el segundo
+  agente (verde azulado místico, sin chocar con los otros tres);
+  absorber el PR #8 en la cadena en vez de dejar dos rutas de
+  fusión para el mismo personaje.
 
 ## Notas de revisión
 
