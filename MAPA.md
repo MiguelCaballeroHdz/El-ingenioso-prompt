@@ -30,8 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: cableado de ilustraciones de Numi al avatar — segundo agente — 2026-12-12
-
 
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
@@ -99,6 +97,15 @@ EN CURSO: cableado de ilustraciones de Numi al avatar — segundo agente — 202
   personaje sigue siendo Sprint 6: registrarla no la hace elegible
   todavía en pantalla. Al fusionar esta cadena, el PR #8 queda sin
   cambios que aportar y se cierra.
+- Ilustraciones de Numi cableadas al avatar (2026-12-12, rama
+  `personaje/numi-avatar` apilada sobre el registro, sin fusionar):
+  con Numi activa, el avatar muestra su ilustración según el gesto
+  (reposo/parpadeo, pensando, hablando, feliz al guardar, parpadeo al
+  dormir) con la respiración de siempre; si la imagen falta, cae al
+  busto vectorial sin tronar. Mantener presionado el avatar recorre
+  los 4 personajes (gancho de prueba; el selector real es Sprint 6).
+  Las ilustraciones viajan en el PR #10, re-apuntado a esta rama:
+  fusionarlo aquí antes de compilar.
 
 ## Siguiente paso
 
@@ -111,7 +118,7 @@ CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
 Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
 registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
-Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+La cadena suma el cableado de ilustraciones de Numi tras el registro: fusionar el PR #10 (ilustraciones) sobre la rama del cableado antes de compilar, para que el POCO vea a Numi. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -403,6 +410,38 @@ Formato de cada reporte:
   agente (verde azulado místico, sin chocar con los otros tres);
   absorber el PR #8 en la cadena en vez de dejar dos rutas de
   fusión para el mismo personaje.
+
+### 2026-12-12 — segundo agente (Takamura) — cableado de ilustraciones de Numi
+
+- Hecho: Miguel eligió cablear las ilustraciones antes de compilar.
+  Rama `personaje/numi-avatar` apilada sobre `personaje/numi-registro`,
+  candado puesto y retirado. Con Numi activa, AvatarView muestra su
+  ilustración (PR #10) según el gesto: reposo en IDLE/ESCUCHANDO con
+  parpadeo en el ciclo de parpadeo, pensando en PENSANDO, hablando en
+  CONTESTANDO, feliz en GUARDANDO y parpadeo en DURMIENDO, con la
+  respiración de siempre y recorte circular. Si la imagen falta o no
+  decodifica, cae al busto vectorial: nunca truena por una imagen.
+  Mantener presionado el avatar recorre los 4 personajes
+  (siguientePersonaje, gancho de prueba como el recorrido de gestos;
+  el selector real es Sprint 6). El PR #10 se re-apuntó a esta rama
+  para que Miguel lo fusione aquí y compile viendo a Numi.
+- Verificado y cómo: lectura de vuelta de la rama (diff solo con los
+  archivos esperados); mapeo de expresiones y recorrido de personajes
+  compilados y ejecutados con kotlinc en la VM (OK); ilustraciones del
+  PR #10 verificadas antes: 5 webp válidos 1280x1920.
+- Pendiente: Miguel fusiona el PR #10 sobre esta rama, compila la
+  cadena en su PC y prueba en el POCO (Numi visible con toque largo,
+  expresiones por gesto, respiración); revisión del agente principal;
+  fusión en orden de la cadena completa; cerrar el PR #8.
+- No probado: compilación Android completa (sin SDK en la VM; el
+  código de imagen usa solo BitmapFactory/Image de Compose, sin
+  dependencias nuevas), nada en el POCO (recorte circular de una
+  imagen vertical 1280x1920, memoria al decodificar, parpadeo).
+- Decisiones para revisión: mapeo de expresiones (ESCUCHANDO usa
+  reposo, GUARDANDO usa feliz, DURMIENDO usa parpadeo; no hay
+  ilustraciones propias para esos gestos); gancho de prueba con toque
+  largo para recorrer personajes hasta el selector de Sprint 6;
+  re-apuntar el PR #10 a esta rama en vez de a main.
 
 ## Notas de revisión
 
