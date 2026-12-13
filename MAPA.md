@@ -437,6 +437,15 @@ Formato de cada reporte:
   código de imagen usa solo BitmapFactory/Image de Compose, sin
   dependencias nuevas), nada en el POCO (recorte circular de una
   imagen vertical 1280x1920, memoria al decodificar, parpadeo).
+- Corrección de primer build (2026-12-12, hallazgo de opencode en la
+  PC de Miguel): settings.gradle.kts solo traía include(":app") y
+  Gradle no encontraba el plugin de Android (vive en Google Maven, no
+  en el Plugin Portal). Se agregaron pluginManagement y
+  dependencyResolutionManagement con google() + mavenCentral(). El
+  repo sigue sin gradle wrapper (gradlew/gradle-wrapper.jar): hoy se
+  compila con el Gradle de Android Studio de Miguel; generar el
+  wrapper queda pendiente para que el build sea reproducible sin
+  Studio.
 - Decisiones para revisión: mapeo de expresiones (ESCUCHANDO usa
   reposo, GUARDANDO usa feliz, DURMIENDO usa parpadeo; no hay
   ilustraciones propias para esos gestos); gancho de prueba con toque
