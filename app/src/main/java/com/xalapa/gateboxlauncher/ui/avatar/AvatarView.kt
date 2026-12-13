@@ -8,20 +8,30 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -86,12 +96,30 @@ fun nombreGesto(estado: Estado): String = stringResource(
     }
 )
 
+/**
+ * Expresión ilustrada de Numi según el gesto (ilustraciones del PR #10).
+ * Mapeo: reposo en IDLE/ESCUCHANDO (con parpadeo en el ciclo de parpadeo),
+ * pensando en PENSANDO, hablando en CONTESTANDO, feliz en GUARDANDO
+ * (guardado hecho) y parpadeo en DURMIENDO (ojos cerrados). ESCUCHANDO,
+ * GUARDANDO y DURMIENDO no tienen ilustración propia: decisión anotada
+ * para revisión.
+ */
+fun expresionNumi(estado: Estado, parpadeando: Boolean): String = when (estado) {
+    Estado.PENSANDO -> "pensando"
+    Estado.CONTESTANDO -> "hablando"
+    Estado.GUARDANDO -> "feliz"
+    Estado.DURMIENDO -> "parpadeo"
+    Estado.IDLE, Estado.ESCUCHANDO -> if (parpadeando) "parpadeo" else "reposo"
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AvatarView(
     estado: Estado,
     personaje: String,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
 ) {
     val colores = coloresPersonaje(personaje)
 
@@ -159,14 +187,41 @@ fun AvatarView(
         else -> 0f
     }
 
+    // Numi ilustrada: si el personaje es numi y la ilustración existe en
+    // assets (PR #10), se muestra la imagen; si falta o no decodifica, se
+    // cae al busto vectorial de siempre. Nunca truena por una imagen.
+    val contexto = LocalContext.current
+    val expresion = expresionNumi(estado, cicloParpadeo > 0.94f)
+    val bitmapNumi = remember(personaje, expresion) {
+        if (personaje.lowercase() != "numi") null
+        else runCatching {
+            contexto.assets.open("personajes/numi/$expresion.webp").use {
+                BitmapFactory.decodeStream(it)
+            }
+        }.getOrNull()
+    }
+
     Box(
         modifier = modifier
             .size(200.dp)
             .clipToBounds()
-            .clickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(
+        if (bitmapNumi != null) {
+            Image(
+                bitmap = bitmapNumi.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .graphicsLayer {
+                        scaleX = escala
+                        scaleY = escala
+                    }
+            )
+        } else Canvas(
             modifier = Modifier
                 .size(200.dp)
                 .graphicsLayer {

@@ -71,6 +71,17 @@ class AnimadorAvatar(
             PERSONAJES_VALIDOS.find { it == p.lowercase() } ?: PERSONAJE_DEFECTO
     }
 
+    /**
+     * Recorrido de PRUEBA de personajes (mantener presionado el avatar):
+     * quijote → dulcinea → mist → numi → quijote. Es un gancho de prueba
+     * para ver cada personaje en el teléfono; el selector real es
+     * Sprint 6 / ajustes y lo reemplaza.
+     */
+    fun siguientePersonaje() {
+        val i = PERSONAJES_VALIDOS.indexOf(_personaje.value)
+        _personaje.value = PERSONAJES_VALIDOS[(i + 1) % PERSONAJES_VALIDOS.size]
+    }
+
     /** Recorrido de prueba de los 5 gestos + base, en el orden del V2 §5. */
     fun siguienteGesto() {
         val orden = listOf(

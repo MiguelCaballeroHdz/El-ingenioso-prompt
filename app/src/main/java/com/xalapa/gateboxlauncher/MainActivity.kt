@@ -289,6 +289,7 @@ class MainActivity : ComponentActivity() {
                     },
                     onHablar = { alternarEscuchaVoz(conversador, animador) },
                     onAvatarClick = { animador.siguienteGesto() },
+                    onAvatarLongClick = { animador.siguientePersonaje() },
                     onIdentidad = { pantalla = "identidad" },
                     onAjustes = { pantalla = "ajustes" },
                     onSalir = { salirAlLauncherSistema() },
