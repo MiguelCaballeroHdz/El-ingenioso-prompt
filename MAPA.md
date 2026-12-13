@@ -446,6 +446,11 @@ Formato de cada reporte:
   compila con el Gradle de Android Studio de Miguel; generar el
   wrapper queda pendiente para que el build sea reproducible sin
   Studio.
+  Segundo fallo del primer build (misma sesión): sin gradle.properties,
+  checkDebugAarMetadata bloqueaba pruebas y build por faltar
+  android.useAndroidX=true; se creó gradle.properties con esa línea.
+  La bandera por línea de comandos queda descartada: el arreglo va en
+  el repo, no en la invocación.
 - Decisiones para revisión: mapeo de expresiones (ESCUCHANDO usa
   reposo, GUARDANDO usa feliz, DURMIENDO usa parpadeo; no hay
   ilustraciones propias para esos gestos); gancho de prueba con toque
