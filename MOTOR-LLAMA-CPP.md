@@ -106,6 +106,18 @@ para `/no_think`), tope 256 tokens por respuesta.
   -Pandroid.useAndroidX=true como arreglo permanente: el repo debe
   compilar sin banderas especiales.
 
+- **Target JVM incompatible entre Java y Kotlin**
+  (`kaptGenerateStubsDebugKotlin`: 'compileDebugJavaWithJavac' task
+  (current target is 1.8) and 'kaptGenerateStubsDebugKotlin' task
+  (current target is 17) jvm target compatibility should be set to
+  the same Java version): app/build.gradle.kts no fijaba el target;
+  javac compilaba a 1.8 y Kotlin/kapt al JDK 17 de la máquina.
+  Arreglo (ya aplicado en la rama del cableado de Numi,
+  2026-12-13): compileOptions con sourceCompatibility y
+  targetCompatibility en VERSION_17 y kotlinOptions con jvmTarget
+  en "17", dentro del bloque android. Sin banderas temporales: el
+  repo debe compilar tal cual.
+
 ## Qué NO hace todavía (honesto)
 
 - No recuerda entre turnos ni entre sesiones: cada respuesta parte de

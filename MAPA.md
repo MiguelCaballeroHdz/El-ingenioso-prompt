@@ -30,7 +30,7 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: tercer fallo de primer build (target JVM Java/Kotlin) — segundo agente — 2026-12-13
+
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
@@ -104,8 +104,17 @@ EN CURSO: tercer fallo de primer build (target JVM Java/Kotlin) — segundo agen
   dormir) con la respiración de siempre; si la imagen falta, cae al
   busto vectorial sin tronar. Mantener presionado el avatar recorre
   los 4 personajes (gancho de prueba; el selector real es Sprint 6).
-  Las ilustraciones viajan en el PR #10, re-apuntado a esta rama:
-  fusionarlo aquí antes de compilar.
+  Las ilustraciones viajan en el PR #10 hacia main: para compilar
+  viendo a Numi, opencode las mezcla en local sobre esta rama
+  conservando este MAPA, sin subir la mezcla (fusionar el #10 sobre
+  la cadena choca en MAPA.md).
+- Tercer fallo del primer build corregido (2026-12-13): las pruebas
+  unitarias tronaban en kaptGenerateStubsDebugKotlin por target JVM
+  incompatible (javac en 1.8, Kotlin/kapt en 17, sin target fijado en
+  app/build.gradle.kts). compileOptions y kotlinOptions quedan en
+  17. Falta que opencode baje la corrección, la mezcle en local,
+  corra pruebas y build debug, y avise cuándo conectar el POCO
+  (desconectado al último reporte). Pruebas: 0 ejecutadas hasta hoy.
 
 ## Siguiente paso
 
@@ -118,7 +127,7 @@ CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
 Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
 registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
-La cadena suma el cableado de ilustraciones de Numi tras el registro: fusionar el PR #10 (ilustraciones) sobre la rama del cableado antes de compilar, para que el POCO vea a Numi. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras la corrección del target JVM (2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -456,6 +465,45 @@ Formato de cada reporte:
   ilustraciones propias para esos gestos); gancho de prueba con toque
   largo para recorrer personajes hasta el selector de Sprint 6;
   re-apuntar el PR #10 a esta rama en vez de a main.
+
+### 2026-12-13 — segundo agente (Takamura) — tercer fallo de primer build (target JVM)
+
+- Hecho: opencode bajó las correcciones anteriores (54ed7c0,
+  1d0bb1b, 010d330) y las mezcló en local sin conflictos (commit
+  local ba33a88, sin subir; 5 webp y 7 archivos de Numi
+  conservados). El fallo useAndroidX quedó resuelto (Gradle pasó
+  checkDebugAarMetadata) y las pruebas unitarias tronaron en
+  kaptGenerateStubsDebugKotlin: compileDebugJavaWithJavac en target
+  1.8 contra kapt en 17, porque app/build.gradle.kts no fijaba
+  compileOptions ni kotlinOptions. Corrección en esta rama:
+  compileOptions y kotlinOptions en 17 (el JDK que AGP 8.2 ya
+  exige), con comentario del fallo en el archivo. Fallo y arreglo
+  documentados también en MOTOR-LLAMA-CPP.md. Corrección de paso:
+  el Estado y el Siguiente paso de este MAPA aún mandaban fusionar
+  el PR #10 sobre esta rama; queda corregido a mezcla local de
+  opencode conservando este MAPA, con el #10 fusionándose a main
+  al final, como ya dice la nota del PR #10. Candado puesto al
+  empezar y retirado al cerrar.
+- Verificado (y cómo): lectura de vuelta de app/build.gradle.kts
+  en GitHub antes de tocar (sin compileOptions ni kotlinOptions;
+  AGP 8.2.0 y Kotlin 1.9.10 en el build raíz); diff mínimo solo
+  con el bloque nuevo y llaves balanceadas; punta de la rama
+  confirmada en 010d330 antes de empezar, sin candado vigente. La
+  compilación no se verificó de este lado: la VM no tiene Java,
+  Gradle ni SDK de Android.
+- Pendiente: opencode baja esta corrección, la mezcla en local
+  conservando ilustraciones y este MAPA, corre las pruebas
+  unitarias y el build debug, y avisa a Miguel cuándo conectar el
+  POCO (al reporte de opencode el POCO no estaba conectado: adb
+  sin dispositivos). Después, gates en POCO según la hoja de
+  prueba y fusión en orden.
+- No probado: pruebas unitarias (0 ejecutadas hasta hoy:
+  bloqueadas en compilación de stubs; 0 pasadas, 0 falladas), APK
+  (no generado), nada en PC ni en POCO tras esta corrección.
+- Decisiones para revisión: target 17 en Java y Kotlin (propuesta
+  de opencode desde la PC, el JDK ya en uso) en vez de bajar
+  Kotlin a 1.8; arreglo de raíz en el repo, sin banderas
+  temporales.
 
 ## Notas de revisión
 
