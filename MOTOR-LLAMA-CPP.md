@@ -99,6 +99,13 @@ para `/no_think`), tope 256 tokens por respuesta.
   contexto o cuantizar a Q4_K_M nosotros (opción 3 de la
   investigación) son los tornillos, sin bajar la guardia de identidad.
 
+- **useAndroidX no habilitado** (`checkDebugAarMetadata`: contains
+  AndroidX dependencies, but the 'android.useAndroidX' property is
+  not enabled): falta gradle.properties en la raíz. Arreglo: crear
+  gradle.properties con android.useAndroidX=true. No usar la bandera
+  -Pandroid.useAndroidX=true como arreglo permanente: el repo debe
+  compilar sin banderas especiales.
+
 ## Qué NO hace todavía (honesto)
 
 - No recuerda entre turnos ni entre sesiones: cada respuesta parte de
