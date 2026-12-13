@@ -30,7 +30,7 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-
+EN CURSO: tercer fallo de primer build (target JVM Java/Kotlin) — segundo agente — 2026-12-13
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
