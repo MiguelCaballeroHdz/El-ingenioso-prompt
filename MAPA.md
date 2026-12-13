@@ -30,6 +30,8 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
+EN CURSO: cableado de ilustraciones de Numi al avatar — segundo agente — 2026-12-12
+
 
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
