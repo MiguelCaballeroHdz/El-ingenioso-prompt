@@ -118,6 +118,19 @@ para `/no_think`), tope 256 tokens por respuesta.
   en "17", dentro del bloque android. Sin banderas temporales: el
   repo debe compilar tal cual.
 
+- **Compilador de Compose incompatible con Kotlin** (el compilador
+  de Compose 1.5.4 exige Kotlin 1.9.20 y el build raíz fijaba
+  1.9.10; el compilador se niega a compilar): el compilador de
+  Compose va amarrado a una versión exacta de Kotlin según la
+  tabla oficial Compose-Kotlin de Android Developers, no a un
+  rango. Arreglo (ya aplicado en la rama del cableado de Numi,
+  2026-12-13): Kotlin sube a 1.9.20 en el build.gradle.kts raíz,
+  par oficial del compilador de Compose 1.5.4, con las librerías
+  Compose también en 1.5.4. No usar
+  suppressKotlinVersionCompatibilityCheck: solo oculta el chequeo.
+  Si subes Kotlin o el compilador de Compose, mueve ambos según la
+  tabla oficial.
+
 ## Qué NO hace todavía (honesto)
 
 - No recuerda entre turnos ni entre sesiones: cada respuesta parte de

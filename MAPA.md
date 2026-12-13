@@ -30,7 +30,7 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: cuarto fallo de primer build (par Kotlin/Compose) — segundo agente — 2026-12-13
+
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
@@ -112,9 +112,15 @@ EN CURSO: cuarto fallo de primer build (par Kotlin/Compose) — segundo agente �
   unitarias tronaban en kaptGenerateStubsDebugKotlin por target JVM
   incompatible (javac en 1.8, Kotlin/kapt en 17, sin target fijado en
   app/build.gradle.kts). compileOptions y kotlinOptions quedan en
-  17. Falta que opencode baje la corrección, la mezcle en local,
-  corra pruebas y build debug, y avise cuándo conectar el POCO
-  (desconectado al último reporte). Pruebas: 0 ejecutadas hasta hoy.
+  17.
+- Cuarto fallo del primer build corregido (2026-12-13): con el
+  target JVM ya alineado, el compilador de Compose 1.5.4 se negó a
+  compilar porque exige Kotlin 1.9.20 y el build raíz fijaba
+  1.9.10. Kotlin sube a 1.9.20, par oficial de la tabla
+  Compose-Kotlin, sin suppressKotlinVersionCompatibilityCheck.
+  Falta que opencode baje la corrección, la mezcle en local, corra
+  pruebas y build debug, y avise cuándo conectar el POCO.
+  Pruebas: 0 ejecutadas hasta hoy (bloqueos de compilación).
 
 ## Siguiente paso
 
@@ -127,7 +133,7 @@ CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
 Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
 registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
-La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras la corrección del target JVM (2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras las correcciones del target JVM y del par Kotlin/Compose (2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -504,6 +510,42 @@ Formato de cada reporte:
   de opencode desde la PC, el JDK ya en uso) en vez de bajar
   Kotlin a 1.8; arreglo de raíz en el repo, sin banderas
   temporales.
+
+### 2026-12-13 — segundo agente (Takamura) — cuarto fallo de primer build (par Kotlin/Compose)
+
+- Hecho: Miguel decidió continuar y opencode corrió la
+  continuación; con el target JVM ya alineado, el compilador de
+  Compose se negó a compilar: la versión 1.5.4 exige Kotlin 1.9.20
+  y el build raíz fijaba 1.9.10. El mensaje pegado por Miguel trae
+  la causa y las dos rutas de arreglo, sin el texto completo del
+  error ni conteo de pruebas. Corrección en esta rama: Kotlin
+  sube a 1.9.20 en el build raíz, par oficial del compilador de
+  Compose 1.5.4, con comentario del fallo en el archivo. El
+  compilador de Compose y las librerías Compose quedan en 1.5.4.
+  Fallo y arreglo documentados también en MOTOR-LLAMA-CPP.md.
+  Candado puesto al empezar y retirado al cerrar.
+- Verificado (y cómo): tabla oficial Compose-Kotlin de Android
+  Developers leída en fuente primaria (1.5.4 ↔ 1.9.20 y 1.5.3 ↔
+  1.9.10); versiones leídas de vuelta en GitHub antes de tocar
+  (Kotlin 1.9.10 en el build raíz, compilador de Compose 1.5.4 y
+  Compose UI 1.5.4 en el de la app, sin otras referencias a 1.9.10
+  en los archivos de build); diff mínimo de una versión; punta de
+  la rama confirmada en 479106f antes de empezar, sin candado
+  vigente. La compilación no se verificó de este lado: la VM no
+  tiene Java, Gradle ni SDK de Android.
+- Pendiente: opencode baja esta corrección, la mezcla en local
+  conservando ilustraciones y este MAPA, corre las pruebas
+  unitarias y el build debug, y avisa a Miguel cuándo conectar el
+  POCO para instalar y abrir. Después, gates en POCO según la hoja
+  de prueba y fusión en orden.
+- No probado: pruebas unitarias (0 ejecutadas hasta hoy: el
+  bloqueo es de compilación, antes de que corran), APK (no
+  generado), nada en PC ni en POCO tras esta corrección.
+- Decisiones para revisión: subir Kotlin a 1.9.20 en vez de bajar
+  el compilador de Compose a 1.5.3; así compilador, runtime y UI
+  de Compose quedan en la misma línea 1.5.4 y el par es el
+  documentado. Sin suppressKotlinVersionCompatibilityCheck: el
+  arreglo alinea versiones, no oculta el chequeo.
 
 ## Notas de revisión
 
