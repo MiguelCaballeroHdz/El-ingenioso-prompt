@@ -44,9 +44,18 @@ para `/no_think`), tope 256 tokens por respuesta.
    `.\gradlew.bat assembleDebug` y luego instala el APK.
    El primer build nativo tarda varios minutos (compila llama.cpp
    entero); los siguientes ya no.
-5. **Copia Qwen al POCO**: el archivo
-   `modelos-locales\Qwen3-0.6B-Q8_0.gguf` va a la carpeta externa de
-   la app, en `modelos\`. Con la app ya instalada una vez, la ruta es
+5. **Empaqueta Qwen en el POCO con un comando** (app ya instalada y
+   POCO conectado por USB con depuración USB activa):
+   `powershell -ExecutionPolicy Bypass -File scripts\empujar-qwen-al-poco.ps1`
+   El script verifica el GGUF fijado (lo baja con hash si falta),
+   confirma que adb ve el POCO y que la app está instalada, empuja
+   el archivo a la carpeta externa de la app y verifica el tamaño
+   exacto en el teléfono (639,446,688 bytes). Qwen no va dentro del
+   APK: 639 MB no caben en GitHub (límite 100 MB por archivo) ni en
+   la descarga base de Play (200 MB); para repartir por Play después
+   tocará Play Asset Delivery o descarga dentro de la app.
+   Ruta manual de respaldo: copia
+   `modelos-locales\Qwen3-0.6B-Q8_0.gguf` a
    `Android\data\com.xalapa.gateboxlauncher\files\modelos\` en el
    almacenamiento interno (se ve conectando el POCO por USB). Si la
    carpeta `modelos` no existe, créala.
