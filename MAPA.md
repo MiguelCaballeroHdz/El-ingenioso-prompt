@@ -30,6 +30,7 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
+EN CURSO: empaquetado de Qwen al POCO con un comando (script adb + guía) — segundo agente — 2026-12-13
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
