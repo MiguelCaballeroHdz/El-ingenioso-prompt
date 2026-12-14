@@ -30,8 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: empaquetado de Qwen al POCO con un comando (script adb + guía) — segundo agente — 2026-12-13
-
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
   la PC de Miguel.
@@ -151,6 +149,20 @@ EN CURSO: empaquetado de Qwen al POCO con un comando (script adb + guía) — se
   identidad invitado, Vosk listo, Qwen aún sin copiar); falta el
   reporte completo de opencode con conteo de pruebas y probar
   estos avatares en PC/POCO.
+- Empaquetado de Qwen con un comando (2026-12-13, misma rama del
+  PR #12): `scripts/empujar-qwen-al-poco.ps1` (y `.sh`) verifica el
+  GGUF fijado —lo baja con hash si falta—, confirma POCO por adb y
+  app instalada, empuja a la carpeta externa que la app lee
+  (`getExternalFilesDir/modelos`) y verifica el tamaño exacto en
+  el teléfono. Qwen no va dentro del APK: 639 MB no caben en
+  GitHub (100 MB por archivo) ni en la descarga base de Play
+  (200 MB); para Play después tocará Play Asset Delivery o
+  descarga dentro de la app. Guía actualizada en
+  MOTOR-LLAMA-CPP.md paso 5, con la copia manual por USB como
+  respaldo. Quijote ya consta ilustrado en el POCO (captura de
+  Miguel, 2026-12-13 16:45 CST); faltan Dulci, Mist y Numi en
+  pantalla, los demás gestos, el conteo de pruebas y la primera
+  respuesta real de Qwen.
 
 ## Siguiente paso
 
@@ -159,7 +171,8 @@ rama `sprint-3-motor-llama-cpp` (séptimo en la fila). Sigue: revisión
 del agente principal; en la PC de Miguel instalar NDK 26.1.10909125 +
 CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 `scripts/descargar-modelos.ps1`, build completo y fusión en orden
-#1 → #2 → #3 → #4 → #5 → #6 → motor; copiar Qwen al POCO y probar
+#1 → #2 → #3 → #4 → #5 → #6 → motor; empaquetar Qwen al POCO con
+`scripts/empujar-qwen-al-poco.ps1` y probar
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
 Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
 registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
@@ -693,6 +706,48 @@ Formato de cada reporte:
   feliz y parpadeo respectivamente), como ya estaba anotado para
   Numi; Numi conserva su estilo ilustrado anterior (no se
   re-estiló al gótico; si Miguel quiere, es otro slice).
+
+### 2026-12-13 — segundo agente (Takamura) — empaquetado de Qwen al POCO con un comando
+
+- Hecho: a petición de Miguel («¿puedes agregar y empaquetar
+  Qwen?»), script `scripts/empujar-qwen-al-poco.ps1` y su par
+  `.sh`: verifica el GGUF fijado en `modelos-locales/` por tamaño
+  exacto (639,446,688 bytes) y SHA-256 —si falta o no coincide,
+  corre `descargar-modelos` y re-verifica—, localiza adb (PATH o
+  SDK de Android Studio), exige exactamente un POCO listo y la app
+  instalada, empuja por adb a
+  `/sdcard/Android/data/com.xalapa.gateboxlauncher/files/modelos/`
+  (la ruta que lee `EstadoModelosLocales` vía
+  `getExternalFilesDir/modelos`) y verifica el tamaño remoto con
+  `stat`. Guía MOTOR-LLAMA-CPP.md paso 5 actualizada: el script es
+  la ruta principal y la copia manual por USB queda de respaldo.
+  Candado puesto y retirado en esta misma rama del PR #12.
+- Verdad de empaquetado: Qwen no va dentro del APK ni en git.
+  639 MB superan el límite de GitHub por archivo (100 MB) y la
+  descarga base de Play (200 MB); meterlo en el APK además
+  duplicaría espacio al extraerlo. Para repartir por Play después
+  tocará Play Asset Delivery o descarga dentro de la app con hash
+  y reanudación; eso es otro slice con revisión.
+- Verificado (y cómo): ruta de lectura confirmada en el código de
+  la rama (`EstadoModelosLocales.kt`, `ARCHIVO_QWEN` y
+  `getExternalFilesDir/modelos`); tamaño y SHA tomados del script
+  de descarga fijado; scripts leídos completos tras escribirlos.
+  Evidencia de contexto: captura de Miguel del 2026-12-13 16:45
+  CST con Quijote ilustrado en su POCO (el slice del PR #12
+  compiló, instaló y arrancó; toque largo llegó a Quijote con
+  ilustración y gesto Contestando).
+- Pendiente: correr el script en la PC de Miguel (opencode o él)
+  con el POCO conectado, abrir la app y confirmar que el estado
+  de modelos dice Qwen listo; primera respuesta real por texto
+  con su tiempo, Vosk en español mexicano, invitado sin libro,
+  calor y memoria; Dulci, Mist y Numi en pantalla y los demás
+  gestos; reporte completo de opencode con conteo de pruebas;
+  revisión de Saul y fusión en orden hasta el #12.
+- No probado: el script no se corrió de este lado (sin PC Windows
+  ni POCO en la VM; el `.sh` tampoco se ejecutó contra un
+  dispositivo real). La sintaxis se escribió contra los scripts
+  existentes del repo, pero la primera corrida real es en la PC
+  de Miguel.
 
 ## Notas de revisión
 
