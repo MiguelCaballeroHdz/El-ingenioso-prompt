@@ -1,5 +1,7 @@
 # MAPA — El-ingenioso-prompt
 
+EN CURSO: organizar todo (orden, marca Libro.md y auditoría copyright) — segundo agente — 2026-12-14
+
 ## Qué es
 
 Compañero local que vive en el teléfono (launcher/widget) con memoria en
