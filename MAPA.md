@@ -1,7 +1,5 @@
 # MAPA — El-ingenioso-prompt
 
-EN CURSO: organizar todo (orden, marca Libro.md y auditoría copyright) — segundo agente — 2026-12-14
-
 ## Qué es
 
 Compañero local que vive en el teléfono (launcher/widget) con memoria en
@@ -30,7 +28,43 @@ primero y lo financia.
 - Spec consolidada: `IDEA-LIBRO-MD-V2.md` en la raíz del repo.
 - Sesiones: jueves 21:00, con reporte final.
 
-## Estado actual (2026-12-11)
+## Estado actual (2026-12-14)
+
+- **Qué hay hoy:** cadena completa en código hasta el PR #12
+  (Sprints 0-3, identidad cara+voz SFace+WeSpeaker, motor Qwen con
+  llama.cpp oficial, Numi registrada y avatares ilustrados góticos de
+  Quijote, Dulcinea y Mist), más este PR de orden (#13). **Nada
+  fusionado a `main` todavía.**
+- **Versión:** app `0.2.0-launcher` (versionCode 1), Android
+  minSdk 26 / targetSdk 34, solo arm64-v8a. Modelo de lenguaje:
+  Qwen3-0.6B Q8_0 oficial (639 MB, Apache-2.0), fuera de git y del
+  APK; se copia al teléfono con `scripts/empujar-qwen-al-poco.ps1`.
+- **Probado en el POCO de Miguel (2026-12-13, mezcla local de
+  opencode, no checkout limpio):** la app compiló, se instaló y
+  arrancó; Quijote ilustrado visible con gesto Contestando; Numi
+  visible en Contestando con identidad invitado; Vosk en español
+  cargado; ruta texto→motor ejercitada sin modelo con fallback
+  honesto («no te invento una respuesta»).
+- **No probado todavía:** primera respuesta real de Qwen (el script
+  de copia no se ha corrido en la PC de Miguel), Dulci, Mist y Numi
+  ilustradas en pantalla con todos los gestos, dictación real con
+  Vosk, registro/reconocimiento real con calibración de umbrales
+  (provisionales cara 0.363 / voz 0.50), el Libro.md en flujo de
+  dueño, y el conteo de pruebas de opencode. Las pruebas contadas
+  en el barrido del 2026-12-13 fueron 48; no se re-corrieron en
+  esta revista (solo documentos, sin compilar en la VM por
+  decisión de Miguel).
+- **Fila de fusión única vigente (ninguna otra manda):**
+  #1 → #2 → #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13
+  (este PR de orden). El #10 (ilustraciones de Numi) se fusiona a
+  `main` al final. El #8 se cierra sin fusionarse aparte al
+  fusionar la cadena (quedó absorbido por el #9): se propone su
+  cierre a Miguel, no se cierra solo.
+- **Siguiente gate:** opencode corre las pruebas con conteo, el
+  script de Qwen y los gates de uso en el POCO; Saul revisa la
+  cadena; Miguel fusiona en orden. Detalle en «Siguiente paso».
+
+### Historial de estado (entradas fechadas; la fila vigente es la de arriba)
 
 - Sprint 0 correcciones hecho: **PR #1 abierto** (rama
   `sprint-0-correcciones`, 7 slices, un commit). Sin build confirmado en
@@ -168,17 +202,28 @@ primero y lo financia.
 
 ## Siguiente paso
 
-Miguel eligió la opción 1 (llama.cpp oficial) y el motor quedó en la
-rama `sprint-3-motor-llama-cpp` (séptimo en la fila). Sigue: revisión
-del agente principal; en la PC de Miguel instalar NDK 26.1.10909125 +
-CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
-`scripts/descargar-modelos.ps1`, build completo y fusión en orden
-#1 → #2 → #3 → #4 → #5 → #6 → motor; empaquetar Qwen al POCO con
-`scripts/empujar-qwen-al-poco.ps1` y probar
-primera respuesta, velocidad, calor/memoria, invitado sin libro y
-Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
-registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
-La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras las correcciones del primer build (target JVM, par Kotlin/Compose y tipos en permisos y extractor, 2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. La cadena suma los avatares ilustrados góticos de Quijote, Dulcinea y Mist tras el cableado de Numi (PR décimo, rama `personaje/avatares-goticos`): opencode baja esa punta, mezcla en local las ilustraciones de Numi del PR #10 conservando este MAPA sin subir la mezcla, corre pruebas y build, instala en el POCO y prueba con toque largo los 4 personajes y sus expresiones por gesto (reposo/parpadeo, pensando, hablando, feliz al guardar, parpadeo al dormir) con recorte circular; fusión en orden #1 → #2 → #3 → #4 → #5 → #6 → #7 → #9 → #11 → avatares góticos, #10 a main al final y cierre del #8. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+Un solo siguiente paso, en este orden:
+
+1. **opencode en la PC de Miguel:** bajar la punta del PR #12,
+   mezclar en local las ilustraciones del PR #10 conservando este
+   MAPA (sin subir la mezcla), correr las pruebas unitarias con
+   conteo exacto, compilar el debug e instalar en el POCO X7 Pro.
+2. **Qwen:** correr `scripts/empujar-qwen-al-poco.ps1` con el POCO
+   conectado y sacar la primera respuesta real por texto con su
+   tiempo; de paso Vosk en español mexicano, invitado sin libro,
+   calor y memoria.
+3. **Gates de uso:** Dulci, Mist y Numi ilustradas en pantalla con
+   toque largo, gestos restantes (reposo/parpadeo, pensando, feliz
+   al guardar, durmiendo) y respiración; identidad en invitado y,
+   cuando toque, registro y medición de calibración.
+4. **Saul revisa** la cadena y este PR de orden en su siguiente
+   entrada (08:00 / 14:00 / 20:00 America/Mexico_City).
+5. **Miguel fusiona** en la fila única de arriba, con el #10 a
+   `main` al final y el cierre del #8.
+
+Después de la fusión sigue el Sprint 4 (Catalejo + clima/tráfico)
+según `IDEA-LIBRO-MD-V2.md` §14, y la calibración fail-closed de
+umbrales cara/voz con muestras reales antes de fijarlos.
 
 ## Pendientes de Miguel
 
@@ -186,8 +231,9 @@ La cadena suma el cableado de ilustraciones de Numi tras el registro: para compi
   `scripts/descargar-modelos.ps1` (hash verificado); prueba de gestos
   y de Identidad en su POCO: registro 3+3, reconocerme, medición de
   calibración con impostores adultos con consentimiento y borrado.
-- Revisar y fusionar en orden PR #1 → #2 → #3 → #4 → integración
-  SFace+WeSpeaker (van apilados).
+- Revisar y fusionar en la fila única vigente de «Estado actual»
+  (#1 → #2 → #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13, #10 a
+  `main` al final, cierre del #8).
 - Calibrar umbrales cara/voz con los puntajes del POCO y anotarlos
   aquí con datos y margen antes de fijarlos; sin calibrar, los
   provisionales (0.363/0.50) no son garantía.
@@ -750,6 +796,114 @@ Formato de cada reporte:
   dispositivo real). La sintaxis se escribió contra los scripts
   existentes del repo, pero la primera corrida real es en la PC
   de Miguel.
+
+### 2026-12-14 — segundo agente (Takamura) — organizar todo, primer repo (revista 20:30)
+
+- Hecho: primer PR del encargo de Saul «organizar todo, alinear
+  descripciones, cero copyright» (MAPA-GENERAL, 2026-12-14), en
+  rama `organizar/orden-y-marca-2026-12-14` apilada sobre el
+  PR #12, solo documentos, sin tocar código:
+  1. README reescrito: caja de estado fechada 2026-12-14 (estado,
+     versión, siguiente paso, qué no está probado, enlace a este
+     MAPA), fila de fusión única, cómo correr/probar con
+     requisitos honestos e índice de documentos. Fuera «Gatebox»
+     como nombre/producto y fuera Gemma: el producto es
+     **Libro.md** (El-ingenioso-prompt) y el modelo es Qwen3-0.6B
+     Q8_0 oficial (el Q4 de 484 MB del README viejo no existe en
+     la fuente oficial).
+  2. Este MAPA: «Estado actual» pasa del 2026-12-11 al
+     2026-12-14 con resumen y fila única; el historial fechado se
+     conserva debajo sin mandar; «Siguiente paso» queda en un
+     solo paso ordenado (opencode → Qwen → gates → revisión de
+     Saul → fusión de Miguel) en vez de la suma de párrafos por
+     slice; «Pendientes de Miguel» alineado a la fila vigente.
+  3. Auditoría de marca/copyright de esta punta (lista abajo).
+     Sin borrados: lo dudoso se lista para decisión de Miguel.
+  Candado puesto en el primer commit de la rama y retirado en
+  este cierre, en el mismo PR.
+- Correcciones de Saul atendidas: nota de revisión de la noche
+  2026-12-14 (20:00) en MAPA-GENERAL — «siguiente
+  implementación: el encargo de organizar todo en su orden
+  (Ingenioso primero), un repo por PR». Las correcciones 1-2 de
+  esa nota son de FotoVenta (cuerpo del PR #2 y caja de estado de
+  su MAPA) y no se mezclan en este repo: el cuerpo del PR #2 se
+  actualizó en la misma revista sin mover su punta, y la caja de
+  su MAPA queda para el turno de FotoVenta en el encargo de
+  orden, porque Miguel está empaquetando esa punta exacta para
+  su prueba personal de OCR.
+- Auditoría marca/copyright (hallazgos, sin borrar a ciegas):
+  1. **Gatebox en identificadores internos:** el paquete y el
+     `applicationId` son `com.xalapa.gateboxlauncher` y el tema
+     `GateboxLauncherTheme`. No es el nombre visible (la app se
+     llama «El Ingenioso Prompt»), pero Gatebox es marca de
+     terceros y el `applicationId` no puede cambiar tras
+     publicar en Play. **Decisión para Miguel/Saul:** renombrar
+     paquete y `applicationId` en un slice propio antes de
+     Play (cambia la identidad de la app instalada y la ruta de
+     modelos en el teléfono); no se renombró aquí porque es
+     cambio de código con consecuencias, no de documentos.
+  2. **Referencias de estilo con personajes de terceros:** las
+     ilustraciones de Dulci y Mist se pidieron «estilo Ramona
+     Flowers» y «estilo Wendy de Fairy Tail» (dirección de
+     Miguel, asentada en este MAPA). Las imágenes del repo son
+     ilustraciones propias generadas para el proyecto, sin arte
+     oficial; aun así el parecido buscado con personajes con
+     copyright es un riesgo si se comercializa. **Para Miguel:**
+     decidir si se quedan como inspiración interna o se
+     re-estilan a personajes 100 % propios antes de cobrar.
+     Quijote y Dulcinea son de Cervantes (dominio público);
+     Numi y Mist son nombres propios del proyecto.
+  3. **Live2D:** no hay SDK, modelos `.moc3` ni código Live2D en
+     el repo; el avatar es vectorial + webp propios. Las
+     menciones viejas en documentos de sprint quedan como
+     historial; el README nuevo ya no lo anuncia como producto.
+     Si algún día entra Live2D Cubism, su licencia se verifica
+     antes (ya estaba anotado).
+  4. **Modelos y librerías:** licencias y atribución ya están en
+     `LICENCIAS-MODELOS.md` (Qwen Apache-2.0, llama.cpp MIT,
+     SFace Apache-2.0 con hueco de procedencia del dataset
+     documentado, WeSpeaker CC-BY-4.0 con atribución y matiz
+     VoxCeleb, Vosk Apache-2.0, ONNX Runtime MIT). Sin pesos en
+     git: se descargan de la fuente oficial con SHA-256 fijado.
+     Riesgos residuales ya documentados ahí, sin cambio.
+  5. **LICENSE del repo: falta.** El repo es público y el código
+     no declara licencia, así que hoy rige «todos los derechos
+     reservados» por defecto. **Propuesta para Miguel (no se
+     decidió solo):** (a) Apache-2.0 si quiere abrir el código
+     con uso comercial permitido y patente explícita, en línea
+     con Qwen/SFace; (b) MIT si prefiere lo más simple y
+     permisivo; (c) aviso de derechos reservados si el plan de
+     suscripción manda y el repo público es solo vitrina. El
+     archivo `LICENSE` entra en el PR siguiente a su decisión.
+  6. **Archivos muertos:** sin borrados en esta revista. Los
+     documentos de sprint e investigación son historial con
+     decisiones y su porqué: se quedan y el README los indexa.
+     Candidatos a revisar con lista previa en otro PR, si Saul
+     lo pide: ninguno confirmado muerto en esta punta.
+- Verificado (y cómo): leí MAPA-GENERAL completo con el encargo y
+  la nota de Saul de las 20:00, este MAPA completo en la punta
+  del PR #12 (`672d0de`), el README de esa punta, `LICENCIAS-
+  MODELOS.md`, `app/build.gradle.kts` (versión 0.2.0-launcher,
+  `applicationId`), `AndroidManifest.xml`, `strings.xml` y los
+  `personality.json` de Dulcinea y Mist; lista de archivos de la
+  punta revisada (sin Live2D, sin LICENSE, sin pesos en git).
+  PR #12 leído en vivo: abierto, sin revisiones ni comentarios,
+  punta `672d0de`; sin candado EN CURSO vigente ni trabajo vivo
+  en el chat del proyecto al arrancar. Este PR toca solo
+  `README.md` y `MAPA.md`: no cambia código, pruebas ni la
+  punta del PR #12 que opencode va a bajar.
+- Pendiente: decisión de Miguel sobre LICENSE y sobre el
+  renombre de paquete/`applicationId`; decisión sobre el
+  parecido de Dulci/Mist con personajes de terceros antes de
+  comercializar; revisión de Saul de este PR; y todo lo del
+  «Siguiente paso» (pruebas con conteo, Qwen, gates, fusión en
+  orden). Siguiente repo del encargo de orden tras este PR:
+  GPS-QUEST-96.
+- No probado: nada en PC ni en POCO en esta revista. No se
+  compiló ni se corrieron pruebas en la VM (solo documentos, y
+  Miguel decidió el 2026-12-13 revisar antes de que se compile
+  su repo en la VM). Lo probado en el POCO sigue siendo lo del
+  2026-12-13 asentado en «Estado actual».
 
 ## Notas de revisión
 
