@@ -19,4 +19,6 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("org.jsoup:jsoup:1.16.2")
     implementation("com.google.accompanist:accompanist-permissions:0.32.0")
+    // Sprint 1: tests unitarios de la máquina de gestos (AnimadorAvatarTest).
+    testImplementation("junit:junit:4.13.2")
 }

@@ -6,6 +6,7 @@ package com.xalapa.gateboxlauncher.domain.agent
  * a orquestar(): ningún agente arranca. Cada método lanza UnsupportedOperationException
  * con el sprint que lo implementa de verdad. No hay datos falsos ni comportamiento
  * simulado: si algo los llama por error, la app falla con ruido, no miente en silencio.
+ * Sprint 1: el Animador ya es real (AnimadorAvatar) y sale de esta lista.
  */
 object PerceptorPendiente : AgentePerceptor {
     override val corazon: Corazon = CorazonPerceptor
@@ -43,12 +44,4 @@ object AprobadorPendiente : AgenteAprobador {
     override val corazon: Corazon = CorazonAprobador
     override fun aprobar(texto: String, personaje: String): Boolean =
         throw UnsupportedOperationException("Aprobador real: Sprint 3 (filtra la respuesta del modelo)")
-}
-
-object AnimadorPendiente : AgenteAnimador {
-    override val corazon: Corazon = CorazonAnimador
-    override fun cambiar(e: Estado): Unit =
-        throw UnsupportedOperationException("Animador real: Sprint 1 (Live2D)")
-    override fun setPersonaje(p: String): Unit =
-        throw UnsupportedOperationException("Animador real: Sprint 1 (Live2D)")
 }

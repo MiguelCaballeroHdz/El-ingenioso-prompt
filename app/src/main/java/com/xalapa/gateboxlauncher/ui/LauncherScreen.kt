@@ -10,20 +10,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.xalapa.gateboxlauncher.R
+import com.xalapa.gateboxlauncher.domain.agent.Estado
+import com.xalapa.gateboxlauncher.ui.avatar.AvatarView
+import com.xalapa.gateboxlauncher.ui.avatar.nombreGesto
 
 /**
  * Sprint 0 — Pantalla del launcher.
@@ -33,6 +33,8 @@ import com.xalapa.gateboxlauncher.R
  * - 0.5: el estado que se muestra es real: permisos concedidos de verdad y modo discreto
  *   de verdad. Ya no dice "60FPS" sin medir nada.
  * - Modo discreto: solo texto, sin adornos.
+ * - Sprint 1: el avatar con los 5 gestos del V2 §5 (respira, parpadea, cambia
+ *   de gesto al tocarlo). En modo discreto no se muestra.
  */
 @Composable
 fun LauncherScreen(
@@ -43,13 +45,16 @@ fun LauncherScreen(
     permisosTotales: Int,
     permisosPermanentes: List<String>,
     modoSeguro: Boolean,
+    estadoAvatar: Estado,
+    personaje: String,
+    onAvatarClick: () -> Unit,
     onAjustes: () -> Unit,
     onSalir: () -> Unit,
     onAbrirAjustesSistema: () -> Unit,
     onReintentarSeguro: () -> Unit
 ) {
-    var personaje by remember { mutableStateOf("quijote") } // quijote, dulcinea, mist
-
+    // Sprint 1: el personaje activo lo lleva AnimadorAvatar (parámetro
+    // `personaje`); el selector de personaje es Sprint 6 / ajustes.
     val estadoPermisos = if (permisosConcedidos >= permisosTotales) {
         stringResource(R.string.estado_listo)
     } else {
@@ -81,6 +86,31 @@ fun LauncherScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
+            if (!modoDiscreto) {
+                // Sprint 1: avatar con los 5 gestos. Tocar el avatar recorre
+                // los gestos (prueba en el teléfono, ver SPRINT-1-GESTOS.md).
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    AvatarView(
+                        estado = estadoAvatar,
+                        personaje = personaje,
+                        onClick = onAvatarClick,
+                        modifier = Modifier.size(200.dp)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.gesto_actual, nombreGesto(estadoAvatar)),
+                        color = Color(0xFFD4AF37)
+                    )
+                    Text(
+                        stringResource(R.string.gesto_toca_avatar),
+                        color = Color.White
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
             if (!modoDiscreto) {
                 Text(
                     stringResource(R.string.personaje_activo, personaje),

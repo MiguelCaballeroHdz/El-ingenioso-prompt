@@ -19,5 +19,14 @@
     <string name="modo_seguro_texto">Puedes volver al launcher del sistema o reintentar. Si reintentas y vuelve a fallar, el contador se activa de nuevo.</string>
     <string name="dock_sprint6">Dock de apps (Sprint 6)</string>
     <string name="acerca_de_texto">El Ingenioso Prompt — versión %1$s</string>
-    <string name="acerca_de_modelo">Sprint 0: launcher base. El modelo local (Qwen) es Sprint 3.</string>
+    <string name="acerca_de_modelo">Sprint 1: avatar con 5 gestos. El modelo local (Qwen) es Sprint 3.</string>
+    <!-- Sprint 1: gestos del avatar (V2 §5). Tocar el avatar recorre los gestos. -->
+    <string name="gesto_actual">Gesto: %1$s</string>
+    <string name="gesto_toca_avatar">Toca el avatar para probar el siguiente gesto</string>
+    <string name="gesto_idle">Respirando</string>
+    <string name="gesto_escuchando">Escuchando</string>
+    <string name="gesto_guardando">Guardando</string>
+    <string name="gesto_pensando">Pensando</string>
+    <string name="gesto_contestando">Contestando</string>
+    <string name="gesto_durmiendo">Durmiendo</string>
 </resources>

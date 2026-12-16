@@ -22,7 +22,6 @@ import com.xalapa.gateboxlauncher.core.PermissionManager
 import com.xalapa.gateboxlauncher.core.RotacionManager
 import com.xalapa.gateboxlauncher.core.SettingsStore
 import com.xalapa.gateboxlauncher.data.memoria.DB
-import com.xalapa.gateboxlauncher.domain.agent.AnimadorPendiente
 import com.xalapa.gateboxlauncher.domain.agent.AprobadorPendiente
 import com.xalapa.gateboxlauncher.domain.agent.BuscadorPendiente
 import com.xalapa.gateboxlauncher.domain.agent.MemoriaPendiente
@@ -30,6 +29,7 @@ import com.xalapa.gateboxlauncher.domain.agent.Orquestador
 import com.xalapa.gateboxlauncher.domain.agent.PerceptorPendiente
 import com.xalapa.gateboxlauncher.domain.agent.PersonalidadPendiente
 import com.xalapa.gateboxlauncher.domain.agent.RevisorPendiente
+import com.xalapa.gateboxlauncher.domain.avatar.AnimadorAvatar
 import com.xalapa.gateboxlauncher.ui.LauncherScreen
 import com.xalapa.gateboxlauncher.ui.SettingsScreen
 
@@ -42,6 +42,8 @@ import com.xalapa.gateboxlauncher.ui.SettingsScreen
  * - 0.7: crea el Orquestador y abre la base Room una sola vez. No se arranca ningún
  *   agente en Sprint 0: los agentes son placeholders explícitos (AgentesPendientes.kt)
  *   y orquestar() nunca se llama.
+ * - 1: el Animador ya es real (AnimadorAvatar, 5 gestos del V2 §5) y se muestra
+ *   en LauncherScreen; los otros 6 agentes siguen siendo placeholders.
  */
 class MainActivity : ComponentActivity() {
 
@@ -97,10 +99,13 @@ class MainActivity : ComponentActivity() {
             // 0.7: cableado mínimo. Se crean una vez y quedan listos; Sprint 1+ los usa.
             // Room no toca el disco hasta el primer uso del DAO; Orquestador no se ejecuta.
             val db = remember { Room.databaseBuilder(applicationContext, DB::class.java, "quijote.db").build() }
+            // Sprint 1: el Animador ya es real (5 gestos). Los otros 6 agentes
+            // siguen siendo placeholders y orquestar() nunca se llama todavía.
+            val animador = remember { AnimadorAvatar() }
             val orquestador = remember {
                 Orquestador(
                     PerceptorPendiente, MemoriaPendiente, PersonalidadPendiente,
-                    BuscadorPendiente, RevisorPendiente, AprobadorPendiente, AnimadorPendiente
+                    BuscadorPendiente, RevisorPendiente, AprobadorPendiente, animador
                 )
             }
             // Referencia explícita: en Sprint 0 solo se cablea, no se usa todavía.
@@ -127,6 +132,10 @@ class MainActivity : ComponentActivity() {
                     permisosTotales = permissionManager.totalPermisos(),
                     permisosPermanentes = permanentes,
                     modoSeguro = modoSeguro,
+                    // Sprint 1: gesto y personaje vivos del Animador real.
+                    estadoAvatar = animador.estado.value,
+                    personaje = animador.personaje.value,
+                    onAvatarClick = { animador.siguienteGesto() },
                     onAjustes = { pantalla = "ajustes" },
                     onSalir = { salirAlLauncherSistema() },
                     onAbrirAjustesSistema = { abrirAjustesSistema() },
