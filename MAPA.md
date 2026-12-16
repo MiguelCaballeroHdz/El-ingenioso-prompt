@@ -30,6 +30,8 @@ primero y lo financia.
 
 ## Estado actual (2026-12-14)
 
+> EN CURSO: re-resolución de la cadena #3→#13 contra main 72f714f (revista 20:30) — segundo agente — 2026-12-15
+
 - **Qué hay hoy:** cadena completa en código hasta el PR #12
   (Sprints 0-3, identidad cara+voz SFace+WeSpeaker, motor Qwen con
   llama.cpp oficial, Numi registrada y avatares ilustrados góticos de
