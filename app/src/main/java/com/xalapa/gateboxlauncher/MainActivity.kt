@@ -32,12 +32,12 @@ import com.xalapa.gateboxlauncher.data.identidad.DetectorCaraMlKit
 import com.xalapa.gateboxlauncher.data.identidad.ExtractorCaraOnnx
 import com.xalapa.gateboxlauncher.data.identidad.ExtractorVozOnnx
 import com.xalapa.gateboxlauncher.data.conversacion.EstadoModelosLocales
+import com.xalapa.gateboxlauncher.data.conversacion.MotorQwenLlama
 import com.xalapa.gateboxlauncher.data.conversacion.TranscriptorVosk
 import com.xalapa.gateboxlauncher.domain.agent.Estado
 import com.xalapa.gateboxlauncher.domain.agent.Orquestador
 import com.xalapa.gateboxlauncher.domain.conversacion.Conversador
 import com.xalapa.gateboxlauncher.domain.conversacion.EntradaUsuario
-import com.xalapa.gateboxlauncher.domain.conversacion.MotorPendienteDecision
 import com.xalapa.gateboxlauncher.domain.conversacion.OrigenEntrada
 import com.xalapa.gateboxlauncher.domain.agent.PersonalidadPendiente
 import com.xalapa.gateboxlauncher.domain.identidad.Embedding
@@ -113,6 +113,7 @@ class MainActivity : ComponentActivity() {
     private var respuestaCompanero by mutableStateOf("")
     private var escuchandoVoz by mutableStateOf(false)
     private var estadoModelosTexto by mutableStateOf("")
+    private var motorQwen: MotorQwenLlama? = null
     private var caraParaReconocer: Embedding? = null
 
     private enum class AccionFoto { NINGUNA, REGISTRAR, RECONOCER, MEDIR }
@@ -178,6 +179,10 @@ class MainActivity : ComponentActivity() {
         capturadorVoz = CapturadorVoz(applicationContext)
         hayRegistro = perceptor.hayRegistro()
         transcriptorVosk = TranscriptorVosk(applicationContext)
+        // Sprint 3 cierre: motor Qwen con llama.cpp oficial. Carga
+        // perezosa: el modelo de 639 MB solo entra a memoria en la
+        // primera respuesta, no al abrir el launcher.
+        motorQwen = MotorQwenLlama(applicationContext)
         estadoModelosTexto = textoEstadoModelos()
 
         // 0.1: solo los que faltan, una sola vez. Si el usuario deniega, no se insiste:
@@ -206,13 +211,14 @@ class MainActivity : ComponentActivity() {
             // Referencia explícita: en Sprint 0 solo se cablea, no se usa todavía.
             @Suppress("UNUSED_VARIABLE")
             val cableadoSprint0 = db to orquestador
-            // Sprint 3: conversador con la sesión de identidad real.
-            // Motor Qwen pendiente de runtime: responde honesto, no simula.
+            // Sprint 3: conversador con la sesión de identidad real y
+            // motor Qwen/llama.cpp. Sin archivo en el teléfono responde
+            // honesto, no simula.
             // Sin proveedor de contexto todavía (Maestro es Sprint 5) y
             // como invitado ni se pediría.
             val conversador = remember {
                 Conversador(
-                    motor = MotorPendienteDecision,
+                    motor = motorQwen ?: MotorQwenLlama(applicationContext),
                     sesion = perceptor.sesion
                 )
             }
@@ -451,7 +457,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // === Sprint 3: conversación local (texto + Vosk) ===
+    override fun onDestroy() {
+        // Liberar el modelo Qwen (639 MB mapeados) al morir la activity.
+        motorQwen?.cancelar()
+        motorQwen?.close()
+        motorQwen = null
+        super.onDestroy()
+    }
+
+    // === Sprint 3: conversación local (texto + Vosk + Qwen/llama.cpp) ===
 
     private fun textoEstadoModelos(): String {
         val vosk = if (transcriptorVosk.modeloEnAssets()) {
@@ -476,7 +490,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val resultado = conversador.responder(
                 EntradaUsuario(texto, origen),
-                personaje = animador.personaje.value
+                personaje = animador.personaje.value,
+                alParcial = { parcial ->
+                    // Streaming: la respuesta nace en pantalla. Ya viene
+                    // limpia y revisada desde el Conversador.
+                    respuestaCompanero = parcial
+                }
             )
             respuestaCompanero = resultado.respuesta
             modoIdentidad = if (resultado.esDueno) ModoAcceso.DUENO else ModoAcceso.INVITADO

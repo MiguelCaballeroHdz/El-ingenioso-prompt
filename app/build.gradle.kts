@@ -2,7 +2,30 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("kotlin-kapt") }
 android {
     namespace = "com.xalapa.gateboxlauncher"; compileSdk = 34
-    defaultConfig { applicationId = "com.xalapa.gateboxlauncher"; minSdk = 26; targetSdk = 34; versionCode = 1; versionName = "0.2.0-launcher" }
+    // Sprint 3 cierre: llama.cpp oficial via JNI. NDK y CMake fijados a
+    // versiones que AGP 8.2 ya conoce, para que el primer build nativo
+    // en la PC de Miguel no obligue a subir herramientas. Instalarlos
+    // desde Android Studio (SDK Manager > SDK Tools): NDK 26.1.10909125
+    // y CMake 3.22.1. Guia y fallos comunes: MOTOR-LLAMA-CPP.md.
+    ndkVersion = "26.1.10909125"
+    defaultConfig {
+        applicationId = "com.xalapa.gateboxlauncher"; minSdk = 26; targetSdk = 34; versionCode = 1; versionName = "0.2.0-launcher"
+        // Solo arm64: es el ABI del POCO y de los modelos ONNX/Vosk que
+        // ya van en el APK. El emulador x86_64 queda fuera a proposito
+        // (decision para revision: agregarlo duplica el nativo).
+        ndk { abiFilters += "arm64-v8a" }
+        externalNativeBuild {
+            cmake {
+                arguments += "-DCMAKE_BUILD_TYPE=Release"
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
     buildFeatures { compose = true }; composeOptions { kotlinCompilerExtensionVersion = "1.5.4" }
     // Modelos ONNX sin comprimir: el extractor verifica el tamaño exacto
     // del asset con openFd y ONNX Runtime lee los bytes tal cual.
