@@ -44,34 +44,24 @@ primero y lo financia.
   toca el Maestro y pantalla de identidad. **Sin modelo de embeddings
   todavía**: sin modelo la app vive en modo invitado y lo dice; no se
   simula reconocimiento. Detalle en `SPRINT-2-RECONOCIMIENTO.md`.
-- Investigación de modelos cara+voz hecha (2026-12-11, rama
-  `docs-modelos-cara-voz` apilada sobre el PR #3, sin fusionar):
-  recomendación SFace (OpenCV Zoo, Apache-2.0 sobre los pesos, con
-  hueco de procedencia documentado) + WeSpeaker ResNet34-LM (CC-BY-4.0,
-  ONNX listo vía sherpa-onnx u ONNX Runtime). Detalle, descartados,
-  costos y plan de calibración en `INVESTIGACION-MODELOS-CARA-VOZ.md`.
-  Sin pesos en el repo ni código de reconocimiento integrado.
 - Avatares en pausa: primero código.
 
 ## Siguiente paso
 
-Miguel decide entre las opciones numeradas de
-`INVESTIGACION-MODELOS-CARA-VOZ.md` (recomendada: SFace + WeSpeaker
-ResNet34-LM con ONNX Runtime único). Con la decisión: alineación facial
-por landmarks, runtime, extractores reales y calibración de umbrales en
-el POCO (cierra el reconocimiento real del Sprint 2). Después,
-**Sprint 3: Qwen 0.6B + Vosk + entrada de texto** siempre disponible
-(V2 §14).
+Elegir modelo de embeddings cara+voz con licencia comercial verificada
+y calibrar umbrales en el POCO (cierra el reconocimiento real del
+Sprint 2). Después, **Sprint 3: Qwen 0.6B + Vosk + entrada de texto**
+siempre disponible (V2 §14).
 
 ## Pendientes de Miguel
 
 - Build de PR #1, PR #2 y el PR del Sprint 2 en su PC; prueba de gestos
   tocando el avatar y de la pantalla Identidad en su POCO (debe vivir en
   modo invitado y decir por qué, sin fingir reconocimiento).
-- Revisar y fusionar PR #1, luego PR #2 y luego el del Sprint 2 (en ese
-  orden, van apilados).
-- Decidir con el agente principal el modelo de embeddings cara+voz
-  entre las opciones de `INVESTIGACION-MODELOS-CARA-VOZ.md`.
+- PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
+  `72f714f`); sigue este PR (#3) en la fila, re-resuelto contra esa
+  main en la revista 20:30 del 2026-12-15.
+- Decidir con el agente principal el modelo de embeddings cara+voz.
 - Revisar el borrador de personalidad Quijote.
 
 ## Reglas propias del proyecto
@@ -159,30 +149,6 @@ Formato de cada reporte:
   de 5 minutos; foto por miniatura de la cámara del sistema hasta que
   exista modelo y captura frontal guiada.
 
-### 2026-12-11 — segundo agente (Takamura) — investigación de modelos
-- Hecho: investigación de modelos de embeddings cara+voz en rama
-  `docs-modelos-cara-voz` apilada sobre `sprint-2-reconocimiento`
-  (PR #3), a petición de Miguel mientras prueba/fusiona. Documento
-  `INVESTIGACION-MODELOS-CARA-VOZ.md` con recomendación (SFace OpenCV
-  Zoo Apache-2.0 + WeSpeaker ResNet34-LM CC-BY-4.0), alternativas
-  (AuraFace-v1, TitaNet-Small, CAM++ en_voxceleb, licencia pagada),
-  descartados con motivo, costo de integración, plan de calibración
-  fail-closed y opciones numeradas. Candado puesto al empezar y
-  retirado al cerrar. No se subieron pesos ni se integró código.
-- Verificado (y cómo): licencias de código y de pesos por separado en
-  fuentes primarias (repos oficiales, model cards, directorios de
-  modelos) con URLs en el documento; restricciones reales leídas del
-  PR #3 (minSdk 26, TFLite 2.14, cara 112×112 [-1, 1] sin alineación,
-  voz PCM 16 kHz 3 s). Hallazgos clave: casi todo modelo de cara famoso
-  es non-commercial en pesos; VoxCeleb es CC-BY-4.0 comercial; todos
-  los candidatos de cara exigen alineación por landmarks que hoy no
-  existe; los umbrales 0.75/0.75 no se heredan.
-- Pendiente: decisión de Miguel/agente principal entre las opciones;
-  con ella, slice de alineación + runtime + extractores + calibración.
-- No probado: latencia/tamaño en el POCO, conversión SFace a TFLite,
-  cuantización, EER en español, respuesta de OpenCV sobre procedencia
-  de SFace (issue #313), precios de licencias pagadas.
-
 ## Notas de revisión
 
 Miguel y el agente principal dejan aquí, con fecha, la revisión de cada
@@ -199,3 +165,21 @@ Formato de cada nota:
 ```
 
 (Sin notas todavía.)
+
+### 2026-12-15 — segundo agente (Takamura) — re-resolución contra main (revista 20:30)
+- Hecho: Miguel fusionó el PR #1 y el PR #2 el 2026-12-15 y `main`
+  quedó en `72f714f`, con `IDENTIDAD.md` oficial (biblia de personaje,
+  voz es-ES, historia verdadera en redonda; decisión de Miguel) y la
+  nota de revisión de Saul del 2026-12-14 integrados desde `main`.
+  Este PR (#3) quedó sucio contra esa `main` por choque en `MAPA.md`
+  (ambas ramas lo agregaron con contenido distinto). Re-resuelto:
+  `main` integrada en esta rama y `MAPA.md` resuelto conservando la
+  versión del Sprint 2 (superset de la de `main`: mismo tronco, estado
+  y reporte del Sprint 2 encima), sin tocar código del Sprint 2.
+- Verificado (y cómo): simulación local de fusión de `main` en esta
+  rama (único conflicto: `MAPA.md`) y de esta rama re-resuelta en
+  cada rama superior de la cadena (#4→#13), todas limpias; PR leído
+  en vivo tras los empujes. Nada compilado en esta revista.
+- Pendiente: modelo de embeddings y calibración (como ya decía este
+  MAPA); fusión en orden por Miguel tras los gates.
+- No probado: nada en la PC ni en el POCO de Miguel en esta revista.
