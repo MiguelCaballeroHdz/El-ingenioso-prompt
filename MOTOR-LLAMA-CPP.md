@@ -67,6 +67,15 @@ para `/no_think`), tope 256 tokens por respuesta.
 
 ## Fallos comunes del primer build nativo
 
+- **Plugin de Android no encontrado** (`com.android.application` was
+  not found, buscado solo en Gradle Central Plugin Repository):
+  settings.gradle.kts no declara repositorios. El plugin vive en
+  Google Maven. Arreglo (ya aplicado en la rama del cableado de
+  Numi): pluginManagement y dependencyResolutionManagement con
+  google() y mavenCentral() en settings.gradle.kts. Hallazgo del
+  primer build en la PC de Miguel (2026-12-12). El repo aún no trae
+  gradle wrapper: se compila con el Gradle de Android Studio.
+
 - **"Falta llama.cpp en app/src/main/cpp/llama.cpp"**: no corriste el
   paso 2, o lo corriste en otra copia del proyecto. Corre el script
   desde la raíz de esta copia.
@@ -89,6 +98,52 @@ para `/no_think`), tope 256 tokens por respuesta.
   (segundos por respuesta). Se ajusta después midiendo: hilos,
   contexto o cuantizar a Q4_K_M nosotros (opción 3 de la
   investigación) son los tornillos, sin bajar la guardia de identidad.
+
+- **useAndroidX no habilitado** (`checkDebugAarMetadata`: contains
+  AndroidX dependencies, but the 'android.useAndroidX' property is
+  not enabled): falta gradle.properties en la raíz. Arreglo: crear
+  gradle.properties con android.useAndroidX=true. No usar la bandera
+  -Pandroid.useAndroidX=true como arreglo permanente: el repo debe
+  compilar sin banderas especiales.
+
+- **Target JVM incompatible entre Java y Kotlin**
+  (`kaptGenerateStubsDebugKotlin`: 'compileDebugJavaWithJavac' task
+  (current target is 1.8) and 'kaptGenerateStubsDebugKotlin' task
+  (current target is 17) jvm target compatibility should be set to
+  the same Java version): app/build.gradle.kts no fijaba el target;
+  javac compilaba a 1.8 y Kotlin/kapt al JDK 17 de la máquina.
+  Arreglo (ya aplicado en la rama del cableado de Numi,
+  2026-12-13): compileOptions con sourceCompatibility y
+  targetCompatibility en VERSION_17 y kotlinOptions con jvmTarget
+  en "17", dentro del bloque android. Sin banderas temporales: el
+  repo debe compilar tal cual.
+
+- **Compilador de Compose incompatible con Kotlin** (el compilador
+  de Compose 1.5.4 exige Kotlin 1.9.20 y el build raíz fijaba
+  1.9.10; el compilador se niega a compilar): el compilador de
+  Compose va amarrado a una versión exacta de Kotlin según la
+  tabla oficial Compose-Kotlin de Android Developers, no a un
+  rango. Arreglo (ya aplicado en la rama del cableado de Numi,
+  2026-12-13): Kotlin sube a 1.9.20 en el build.gradle.kts raíz,
+  par oficial del compilador de Compose 1.5.4, con las librerías
+  Compose también en 1.5.4. No usar
+  suppressKotlinVersionCompatibilityCheck: solo oculta el chequeo.
+  Si subes Kotlin o el compilador de Compose, mueve ambos según la
+  tabla oficial.
+
+- **Errores de tipos al compilar el código** (el lanzador de
+  permisos declarado con dos tipos y la corrutina del detector de
+  rostros sin retorno inferible, con landmarks sin parámetro como
+  consecuencia): el código de los sprints se escribió y probó en
+  host, pero nunca había compilado contra Android, así que el
+  primer build puede ir destapando errores de este tipo conforme
+  avanza. Arreglos (ya aplicados en la rama del cableado de Numi,
+  2026-12-13): el lanzador de RequestMultiplePermissions lleva un
+  solo tipo, el arreglo de permisos (el mapa de resultados llega
+  por el callback), y el resultado del detector queda tipado
+  explícito como lista de rostros de ML Kit. Si aparece otro error
+  de compilación, repórtalo tal cual con archivo y línea: se
+  corrige en la rama, sin tocar código de tu lado para que pase.
 
 ## Qué NO hace todavía (honesto)
 

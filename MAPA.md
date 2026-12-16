@@ -97,6 +97,37 @@ primero y lo financia.
   personaje sigue siendo Sprint 6: registrarla no la hace elegible
   todavía en pantalla. Al fusionar esta cadena, el PR #8 queda sin
   cambios que aportar y se cierra.
+- Ilustraciones de Numi cableadas al avatar (2026-12-12, rama
+  `personaje/numi-avatar` apilada sobre el registro, sin fusionar):
+  con Numi activa, el avatar muestra su ilustración según el gesto
+  (reposo/parpadeo, pensando, hablando, feliz al guardar, parpadeo al
+  dormir) con la respiración de siempre; si la imagen falta, cae al
+  busto vectorial sin tronar. Mantener presionado el avatar recorre
+  los 4 personajes (gancho de prueba; el selector real es Sprint 6).
+  Las ilustraciones viajan en el PR #10 hacia main: para compilar
+  viendo a Numi, opencode las mezcla en local sobre esta rama
+  conservando este MAPA, sin subir la mezcla (fusionar el #10 sobre
+  la cadena choca en MAPA.md).
+- Tercer fallo del primer build corregido (2026-12-13): las pruebas
+  unitarias tronaban en kaptGenerateStubsDebugKotlin por target JVM
+  incompatible (javac en 1.8, Kotlin/kapt en 17, sin target fijado en
+  app/build.gradle.kts). compileOptions y kotlinOptions quedan en
+  17.
+- Cuarto fallo del primer build corregido (2026-12-13): con el
+  target JVM ya alineado, el compilador de Compose 1.5.4 se negó a
+  compilar porque exige Kotlin 1.9.20 y el build raíz fijaba
+  1.9.10. Kotlin sube a 1.9.20, par oficial de la tabla
+  Compose-Kotlin, sin suppressKotlinVersionCompatibilityCheck.
+- Quinto fallo del primer build corregido (2026-12-13): ya con el
+  par Kotlin/Compose alineado, la compilación llegó al código y
+  tronó en dos tipos: el lanzador de permisos declarado con dos
+  tipos de una API anterior (queda con uno, el arreglo de
+  permisos) y el retorno del detector de rostros sin tipo
+  inferible (queda explícito como lista de rostros de ML Kit; los
+  landmarks sin parámetro eran consecuencia). Falta que opencode
+  baje la corrección, la mezcle en local, corra pruebas y build
+  debug, y avise cuándo conectar el POCO (desconectado al último
+  reporte). Pruebas: 0 ejecutadas hasta hoy.
 
 ## Siguiente paso
 
@@ -109,7 +140,7 @@ CMake 3.22.1, correr `scripts/descargar-llama-cpp.ps1` y
 primera respuesta, velocidad, calor/memoria, invitado sin libro y
 Vosk→Qwen; calibración de umbrales cara/voz. La cadena suma el
 registro de Numi tras el motor; al fusionarla, cerrar el PR #8.
-Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
+La cadena suma el cableado de ilustraciones de Numi tras el registro: para compilar viendo a Numi, opencode mezcla las ilustraciones del PR #10 en local sobre la rama del cableado conservando este MAPA, sin subir la mezcla; el #10 se fusiona a main al final. Tras las correcciones del primer build (target JVM, par Kotlin/Compose y tipos en permisos y extractor, 2026-12-13), opencode baja la punta, mezcla en local, corre pruebas y build debug, y avisa a Miguel cuándo conectar el POCO para instalar y abrir. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
 
 ## Pendientes de Miguel
 
@@ -403,6 +434,172 @@ Formato de cada reporte:
   agente (verde azulado místico, sin chocar con los otros tres);
   absorber el PR #8 en la cadena en vez de dejar dos rutas de
   fusión para el mismo personaje.
+
+### 2026-12-12 — segundo agente (Takamura) — cableado de ilustraciones de Numi
+
+- Hecho: Miguel eligió cablear las ilustraciones antes de compilar.
+  Rama `personaje/numi-avatar` apilada sobre `personaje/numi-registro`,
+  candado puesto y retirado. Con Numi activa, AvatarView muestra su
+  ilustración (PR #10) según el gesto: reposo en IDLE/ESCUCHANDO con
+  parpadeo en el ciclo de parpadeo, pensando en PENSANDO, hablando en
+  CONTESTANDO, feliz en GUARDANDO y parpadeo en DURMIENDO, con la
+  respiración de siempre y recorte circular. Si la imagen falta o no
+  decodifica, cae al busto vectorial: nunca truena por una imagen.
+  Mantener presionado el avatar recorre los 4 personajes
+  (siguientePersonaje, gancho de prueba como el recorrido de gestos;
+  el selector real es Sprint 6). El PR #10 se re-apuntó a esta rama
+  para que Miguel lo fusione aquí y compile viendo a Numi.
+- Verificado y cómo: lectura de vuelta de la rama (diff solo con los
+  archivos esperados); mapeo de expresiones y recorrido de personajes
+  compilados y ejecutados con kotlinc en la VM (OK); ilustraciones del
+  PR #10 verificadas antes: 5 webp válidos 1280x1920.
+- Pendiente: Miguel fusiona el PR #10 sobre esta rama, compila la
+  cadena en su PC y prueba en el POCO (Numi visible con toque largo,
+  expresiones por gesto, respiración); revisión del agente principal;
+  fusión en orden de la cadena completa; cerrar el PR #8.
+- No probado: compilación Android completa (sin SDK en la VM; el
+  código de imagen usa solo BitmapFactory/Image de Compose, sin
+  dependencias nuevas), nada en el POCO (recorte circular de una
+  imagen vertical 1280x1920, memoria al decodificar, parpadeo).
+- Corrección de primer build (2026-12-12, hallazgo de opencode en la
+  PC de Miguel): settings.gradle.kts solo traía include(":app") y
+  Gradle no encontraba el plugin de Android (vive en Google Maven, no
+  en el Plugin Portal). Se agregaron pluginManagement y
+  dependencyResolutionManagement con google() + mavenCentral(). El
+  repo sigue sin gradle wrapper (gradlew/gradle-wrapper.jar): hoy se
+  compila con el Gradle de Android Studio de Miguel; generar el
+  wrapper queda pendiente para que el build sea reproducible sin
+  Studio.
+  Segundo fallo del primer build (misma sesión): sin gradle.properties,
+  checkDebugAarMetadata bloqueaba pruebas y build por faltar
+  android.useAndroidX=true; se creó gradle.properties con esa línea.
+  La bandera por línea de comandos queda descartada: el arreglo va en
+  el repo, no en la invocación.
+- Decisiones para revisión: mapeo de expresiones (ESCUCHANDO usa
+  reposo, GUARDANDO usa feliz, DURMIENDO usa parpadeo; no hay
+  ilustraciones propias para esos gestos); gancho de prueba con toque
+  largo para recorrer personajes hasta el selector de Sprint 6;
+  re-apuntar el PR #10 a esta rama en vez de a main.
+
+### 2026-12-13 — segundo agente (Takamura) — tercer fallo de primer build (target JVM)
+
+- Hecho: opencode bajó las correcciones anteriores (54ed7c0,
+  1d0bb1b, 010d330) y las mezcló en local sin conflictos (commit
+  local ba33a88, sin subir; 5 webp y 7 archivos de Numi
+  conservados). El fallo useAndroidX quedó resuelto (Gradle pasó
+  checkDebugAarMetadata) y las pruebas unitarias tronaron en
+  kaptGenerateStubsDebugKotlin: compileDebugJavaWithJavac en target
+  1.8 contra kapt en 17, porque app/build.gradle.kts no fijaba
+  compileOptions ni kotlinOptions. Corrección en esta rama:
+  compileOptions y kotlinOptions en 17 (el JDK que AGP 8.2 ya
+  exige), con comentario del fallo en el archivo. Fallo y arreglo
+  documentados también en MOTOR-LLAMA-CPP.md. Corrección de paso:
+  el Estado y el Siguiente paso de este MAPA aún mandaban fusionar
+  el PR #10 sobre esta rama; queda corregido a mezcla local de
+  opencode conservando este MAPA, con el #10 fusionándose a main
+  al final, como ya dice la nota del PR #10. Candado puesto al
+  empezar y retirado al cerrar.
+- Verificado (y cómo): lectura de vuelta de app/build.gradle.kts
+  en GitHub antes de tocar (sin compileOptions ni kotlinOptions;
+  AGP 8.2.0 y Kotlin 1.9.10 en el build raíz); diff mínimo solo
+  con el bloque nuevo y llaves balanceadas; punta de la rama
+  confirmada en 010d330 antes de empezar, sin candado vigente. La
+  compilación no se verificó de este lado: la VM no tiene Java,
+  Gradle ni SDK de Android.
+- Pendiente: opencode baja esta corrección, la mezcla en local
+  conservando ilustraciones y este MAPA, corre las pruebas
+  unitarias y el build debug, y avisa a Miguel cuándo conectar el
+  POCO (al reporte de opencode el POCO no estaba conectado: adb
+  sin dispositivos). Después, gates en POCO según la hoja de
+  prueba y fusión en orden.
+- No probado: pruebas unitarias (0 ejecutadas hasta hoy:
+  bloqueadas en compilación de stubs; 0 pasadas, 0 falladas), APK
+  (no generado), nada en PC ni en POCO tras esta corrección.
+- Decisiones para revisión: target 17 en Java y Kotlin (propuesta
+  de opencode desde la PC, el JDK ya en uso) en vez de bajar
+  Kotlin a 1.8; arreglo de raíz en el repo, sin banderas
+  temporales.
+
+### 2026-12-13 — segundo agente (Takamura) — cuarto fallo de primer build (par Kotlin/Compose)
+
+- Hecho: Miguel decidió continuar y opencode corrió la
+  continuación; con el target JVM ya alineado, el compilador de
+  Compose se negó a compilar: la versión 1.5.4 exige Kotlin 1.9.20
+  y el build raíz fijaba 1.9.10. El mensaje pegado por Miguel trae
+  la causa y las dos rutas de arreglo, sin el texto completo del
+  error ni conteo de pruebas. Corrección en esta rama: Kotlin
+  sube a 1.9.20 en el build raíz, par oficial del compilador de
+  Compose 1.5.4, con comentario del fallo en el archivo. El
+  compilador de Compose y las librerías Compose quedan en 1.5.4.
+  Fallo y arreglo documentados también en MOTOR-LLAMA-CPP.md.
+  Candado puesto al empezar y retirado al cerrar.
+- Verificado (y cómo): tabla oficial Compose-Kotlin de Android
+  Developers leída en fuente primaria (1.5.4 ↔ 1.9.20 y 1.5.3 ↔
+  1.9.10); versiones leídas de vuelta en GitHub antes de tocar
+  (Kotlin 1.9.10 en el build raíz, compilador de Compose 1.5.4 y
+  Compose UI 1.5.4 en el de la app, sin otras referencias a 1.9.10
+  en los archivos de build); diff mínimo de una versión; punta de
+  la rama confirmada en 479106f antes de empezar, sin candado
+  vigente. La compilación no se verificó de este lado: la VM no
+  tiene Java, Gradle ni SDK de Android.
+- Pendiente: opencode baja esta corrección, la mezcla en local
+  conservando ilustraciones y este MAPA, corre las pruebas
+  unitarias y el build debug, y avisa a Miguel cuándo conectar el
+  POCO para instalar y abrir. Después, gates en POCO según la hoja
+  de prueba y fusión en orden.
+- No probado: pruebas unitarias (0 ejecutadas hasta hoy: el
+  bloqueo es de compilación, antes de que corran), APK (no
+  generado), nada en PC ni en POCO tras esta corrección.
+- Decisiones para revisión: subir Kotlin a 1.9.20 en vez de bajar
+  el compilador de Compose a 1.5.3; así compilador, runtime y UI
+  de Compose quedan en la misma línea 1.5.4 y el par es el
+  documentado. Sin suppressKotlinVersionCompatibilityCheck: el
+  arreglo alinea versiones, no oculta el chequeo.
+
+### 2026-12-13 — segundo agente (Takamura) — quinto fallo de primer build (tipos en permisos y extractor)
+
+- Hecho: opencode corrió la continuación con Kotlin 1.9.20 y la
+  compilación avanzó hasta el código, donde tronó en dos tipos.
+  Uno: el lanzador de permisos estaba declarado con dos tipos
+  (entrada y salida) de una API anterior; queda con un solo tipo,
+  el arreglo de permisos que usa RequestMultiplePermissions, y
+  MainActivity ya pasaba el lanzador correcto, sin tocarlo. Dos:
+  el detector de rostros reanudaba su corrutina con la lista de
+  rostros de ML Kit en el éxito y una lista vacía sin tipo en el
+  fallo, y el compilador no infería el retorno; el resultado
+  queda tipado explícito como lista de rostros de ML Kit. Los dos
+  «Unresolved reference: it» de los landmarks eran consecuencia
+  de lo anterior, no un error independiente. Estado reportado
+  por opencode: 0 pruebas ejecutadas, sin APK, POCO desconectado,
+  código sin tocar de su lado. Fallo y arreglo documentados
+  también en MOTOR-LLAMA-CPP.md. Candado puesto al empezar y
+  retirado al cerrar.
+- Verificado (y cómo): los tres puntos leídos en el código de la
+  rama (declaración del lanzador en PermissionManager, corrutina
+  del detector y lambda de landmarks en Extractores) y el
+  lanzador real confirmado en MainActivity
+  (RequestMultiplePermissions); búsqueda en todo el código: una
+  sola declaración de lanzador con dos tipos y una sola
+  suspendCancellableCoroutine; punta confirmada en 0815152 antes
+  de empezar, sin candado vigente, y los dos archivos con el
+  mismo contenido en GitHub que en local. La compilación no se
+  verificó de este lado: la VM no tiene Java, Gradle ni SDK de
+  Android.
+- Pendiente: opencode baja esta corrección, la mezcla en local
+  conservando ilustraciones y este MAPA, corre las pruebas
+  unitarias y el build debug, y avisa a Miguel cuándo conectar el
+  POCO para instalar y abrir. Después, gates en POCO según la hoja
+  de prueba y fusión en orden.
+- No probado: pruebas unitarias (0 ejecutadas hasta hoy: el
+  bloqueo sigue siendo de compilación), APK (no generado), nada
+  en PC ni en POCO tras esta corrección.
+- Decisiones para revisión: ninguna de fondo; son dos ajustes de
+  tipos que no cambian comportamiento (el lanzador ya recibía el
+  arreglo correcto y el detector ya devolvía la lista de
+  rostros). El código de los sprints nunca había compilado contra
+  Android de este lado: pueden aparecer más errores de este tipo
+  conforme la compilación avance, y se corrigen igual, en esta
+  rama y con reporte.
 
 ## Notas de revisión
 
