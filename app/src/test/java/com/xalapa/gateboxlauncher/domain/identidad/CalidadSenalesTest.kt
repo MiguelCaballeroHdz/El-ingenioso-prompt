@@ -34,10 +34,24 @@ class CalidadSenalesTest {
     }
 
     @Test
-    fun `voz clara de dos segundos es apta`() {
-        val r = CalidadVoz.analizar(tono(2f, 0.5f), 16000)
+    fun `voz clara de cinco segundos es apta`() {
+        val r = CalidadVoz.analizar(tono(5f, 0.5f), 16000)
         assertTrue(r.veredicto.apta)
-        assertTrue(r.duracionSegundos > 1.9f)
+        assertTrue(r.duracionSegundos > 4.9f)
+        assertTrue(r.duracionVozNetaSegundos >= CalidadVoz.VOZ_NETA_MINIMA_SEGUNDOS)
+    }
+
+    @Test
+    fun `cinco segundos con poca voz neta no es apta`() {
+        // 1 s de tono + 4 s de silencio: dura 5 s pero no alcanza la voz
+        // neta que WeSpeaker necesita; se pide repetir (fail-closed).
+        val pcm = ShortArray(16000 * 5)
+        tono(1f, 0.5f).copyInto(pcm)
+        val r = CalidadVoz.analizar(pcm, 16000)
+        assertFalse(r.veredicto.apta)
+        assertTrue(r.duracionVozNetaSegundos < CalidadVoz.VOZ_NETA_MINIMA_SEGUNDOS)
+        // Y 2 s de tono continuo tampoco: voz neta insuficiente.
+        assertFalse(CalidadVoz.analizar(tono(2f, 0.5f), 16000).veredicto.apta)
     }
 
     @Test
