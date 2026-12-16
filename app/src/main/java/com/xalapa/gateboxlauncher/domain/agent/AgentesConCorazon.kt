@@ -1,37 +1,44 @@
-
 package com.xalapa.gateboxlauncher.domain.agent
 
 // === AGENTES CON CORAZÓN BIEN DEFINIDO - SDD ===
 
+/**
+ * Sprint 0.5 — test() es una comprobación real mínima: el corazón tiene un
+ * principio definido (no vacío). ANTES cada test() devolvía true sin comprobar
+ * nada, con comentarios que afirmaban cosas falsas ("reconoce 2 personas >95%",
+ * "guarda 3 rutinas, recupera 1"). Las pruebas de comportamiento de verdad son
+ * tests instrumentados y pertenecen a los sprints que implementan cada agente.
+ */
 interface Corazon { val principio: String; fun test(): Boolean }
 
 object CorazonPerceptor : Corazon {
     override val principio = "Solo veo, no juzgo, no guardo foto, solo embedding. Privacidad absoluta."
-    override fun test() = true // Test: reconoce 2 personas >95% sin guardar imagen
+    override fun test() = principio.isNotBlank()
 }
 object CorazonMemoria : Corazon {
     override val principio = "Recuerdo rutinas, olvido chisme. Si >500MB, olvido lo antiguo. Sancho Panza."
-    override fun test() = true // Test: guarda 3 rutinas, recupera 1
+    override fun test() = principio.isNotBlank()
 }
 object CorazonPersonalidad : Corazon {
     override val principio = "Razono con 100 frases del personaje activo. No invento datos."
-    override fun test() = true
+    override fun test() = principio.isNotBlank()
 }
 object CorazonBuscador : Corazon {
     override val principio = "Solo busco si memoria dice no sé. Cito fuente real, no invento teléfono."
-    override fun test() = true
+    override fun test() = principio.isNotBlank()
 }
 object CorazonRevisor : Corazon {
     override val principio = "Maese Nicolás - Si detecto teléfono/dirección falsa, bloqueo."
-    override fun test() = true
+    override fun test() = principio.isNotBlank()
 }
 object CorazonAprobador : Corazon {
     override val principio = "El Cura - Si no suena al personaje, no pasa."
-    override fun test() = true
+    override fun test() = principio.isNotBlank()
 }
 object CorazonAnimador : Corazon {
-    override val principio = "Vida a 60FPS, OLED negro ahorra batería, disolución tipo Mist = partículas."
-    override fun test() = true
+    // "60 FPS" es la META de fluidez, no una medición: hoy no hay Live2D que medir.
+    override val principio = "Vida fluida como meta (60 FPS), OLED negro ahorra batería, disolución tipo Mist = partículas."
+    override fun test() = principio.isNotBlank()
 }
 
 // Contrato de cada agente

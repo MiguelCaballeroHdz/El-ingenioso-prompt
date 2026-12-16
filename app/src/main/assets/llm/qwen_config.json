@@ -1,11 +1,1 @@
-
-{
-  "model": "qwen3-0.6b-q4_k_m.gguf",
-  "size_mb": 484,
-  "ram_needed_mb": 800,
-  "context": 2048,
-  "threads": 4,
-  "backend": "llama.cpp via JNI - cactus / LLMFarm",
-  "path": "/data/data/com.xalapa.gateboxlauncher/files/qwen3-0.6b-q4_k_m.gguf",
-  "why": "Perfecto para Moto One Zoom 4GB. 484MB deja 2GB libres para Live2D y cámara. Multilingüe, bueno en español cervantino y xalapeño directo."
-}
+{"backend":"llama.cpp via JNI - cactus / LLMFarm","context":2048,"estado":"Sprint 3, NO Sprint 0: este archivo solo describe el modelo elegido. No hay código JNI ni backend de LLM en el repo; la integración con llama.cpp es Sprint 3.","licencia":"Qwen3-0.6B, Apache License 2.0 (uso comercial permitido con atribución; incluir el texto de la licencia en el repo antes de publicar).","model":"qwen3-0.6b-q4_k_m.gguf","path":"/data/data/com.xalapa.gateboxlauncher/files/qwen3-0.6b-q4_k_m.gguf","ram_needed_mb":800,"size_mb":484,"threads":4,"why":"Perfecto para Moto One Zoom 4GB. 484MB deja 2GB libres para Live2D y cámara. Multilingüe, bueno en español cervantino y xalapeño directo."}

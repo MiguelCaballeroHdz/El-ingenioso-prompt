@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">El Ingenioso Prompt</string>
+    <string name="ajustes">Ajustes</string>
+    <string name="salir">Salir</string>
+    <string name="volver">Volver</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="permisos">Permisos</string>
+    <string name="modo_discreto">Modo discreto</string>
+    <string name="modo_cero_apps">Modo cero apps</string>
+    <string name="acerca_de">Acerca de</string>
+    <string name="personaje_activo">Personaje activo: %1$s</string>
+    <string name="estado_listo">Listo</string>
+    <string name="estado_faltan_permisos">Permisos: %1$d/%2$d</string>
+    <string name="permisos_bloqueados">Algunos permisos están bloqueados: actívalos en ajustes del sistema.</string>
+    <string name="abrir_ajustes_sistema">Abrir ajustes del sistema</string>
+    <string name="abrir_ajustes_inicio">Abrir ajustes de inicio</string>
+    <string name="modo_seguro_titulo">Modo seguro: la app se cerró 3 veces en 1 minuto.</string>
+    <string name="modo_seguro_texto">Puedes volver al launcher del sistema o reintentar. Si reintentas y vuelve a fallar, el contador se activa de nuevo.</string>
+    <string name="dock_sprint6">Dock de apps (Sprint 6)</string>
+    <string name="acerca_de_texto">El Ingenioso Prompt — versión %1$s</string>
+    <string name="acerca_de_modelo">Sprint 0: launcher base. El modelo local (Qwen) es Sprint 3.</string>
+</resources>
