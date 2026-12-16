@@ -1,1 +1,11 @@
-{"backend":"llama.cpp via JNI - cactus / LLMFarm","context":2048,"estado":"Sprint 3, NO Sprint 0: este archivo solo describe el modelo elegido. No hay código JNI ni backend de LLM en el repo; la integración con llama.cpp es Sprint 3.","licencia":"Qwen3-0.6B, Apache License 2.0 (uso comercial permitido con atribución; incluir el texto de la licencia en el repo antes de publicar).","model":"qwen3-0.6b-q4_k_m.gguf","path":"/data/data/com.xalapa.gateboxlauncher/files/qwen3-0.6b-q4_k_m.gguf","ram_needed_mb":800,"size_mb":484,"threads":4,"why":"Perfecto para Moto One Zoom 4GB. 484MB deja 2GB libres para Live2D y cámara. Multilingüe, bueno en español cervantino y xalapeño directo."}
+{
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "fuente_oficial": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF (commit 23749fefcc72300e3a2ad315e1317431b06b590a)",
+  "licencia": "Apache License 2.0 (uso comercial permitido con atribucion; ver LICENCIAS-MODELOS.md)",
+  "size_bytes": 639446688,
+  "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "context": 2048,
+  "threads": 4,
+  "estado": "Sprint 3: archivo fijado y descargable con hash (scripts/descargar-modelos.* a modelos-locales/, se copia al telefono, NO va en el APK ni en git). El repo oficial de Qwen solo publica Q8_0 (639 MB); el Q4_K_M de 484 MB citado antes seria de terceros o cuantizado por nosotros: decision anotada en SPRINT-3-QWEN-VOSK-TEXTO.md. Motor nativo llama.cpp aun sin integrar: la app lo dice y no simula respuestas.",
+  "backend_pendiente": "llama.cpp via JNI (runtime por decidir: ver opciones en SPRINT-3-QWEN-VOSK-TEXTO.md)"
+}

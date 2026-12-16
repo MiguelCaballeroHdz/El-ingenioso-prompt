@@ -25,6 +25,14 @@ dependencies {
     // la más ligera de las probadas. Subir de versión exige re-verificar
     // minSdk, permisos y alineación 16 KB antes de publicar.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
+    // Sprint 3: voz a texto local en espanol (Vosk, Apache 2.0).
+    // 0.3.75 fijado: AAR oficial en Maven Central, minSdk 21, API
+    // verificada contra el AAR (Model/Recognizer/SpeechService/
+    // StorageService). JNA es su puente nativo y va explicito como en
+    // el demo oficial de alphacep. El modelo es-0.42 (39 MB) va fuera
+    // de git: scripts/descargar-modelos.* con SHA-256 fijado.
+    implementation("com.alphacephei:vosk-android:0.3.75@aar")
+    implementation("net.java.dev.jna:jna:5.18.1@aar")
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("org.jsoup:jsoup:1.16.2")
     implementation("com.google.accompanist:accompanist-permissions:0.32.0")

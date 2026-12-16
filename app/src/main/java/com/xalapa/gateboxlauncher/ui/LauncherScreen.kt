@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,6 +39,10 @@ import com.xalapa.gateboxlauncher.ui.avatar.nombreGesto
  * - Sprint 2: el modo de identidad real (dueño/invitado) siempre visible y
  *   botón Identidad. Por defecto invitado: el Maestro no se abre sin
  *   reconocimiento cara+voz (V2 §8).
+ * - Sprint 3: entrada de texto SIEMPRE disponible (V2 §11: en ruido la
+ *   voz falla) + botón Hablar (Vosk local) + respuesta del compañero y
+ *   estado honesto de los modelos. Escribir o hablar no concede
+ *   identidad: eso sigue siendo cara+voz.
  */
 @Composable
 fun LauncherScreen(
@@ -51,6 +56,13 @@ fun LauncherScreen(
     estadoAvatar: Estado,
     personaje: String,
     identidadTexto: String,
+    respuestaCompanero: String,
+    estadoModelosTexto: String,
+    textoEntrada: String,
+    escuchando: Boolean,
+    onTextoEntrada: (String) -> Unit,
+    onEnviarTexto: () -> Unit,
+    onHablar: () -> Unit,
     onAvatarClick: () -> Unit,
     onIdentidad: () -> Unit,
     onAjustes: () -> Unit,
@@ -130,6 +142,44 @@ fun LauncherScreen(
                 Text(stringResource(R.string.permisos_bloqueados), color = Color(0xFFFF8A80))
                 Button(onClick = onAbrirAjustesSistema) {
                     Text(stringResource(R.string.abrir_ajustes_sistema))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            // Sprint 3: conversación. Texto siempre disponible + voz local.
+            Text(stringResource(R.string.conversacion_titulo), color = Color(0xFFD4AF37))
+            if (respuestaCompanero.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(respuestaCompanero, color = Color.White)
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(estadoModelosTexto, color = Color(0xFF9E9E9E))
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = textoEntrada,
+                onValueChange = onTextoEntrada,
+                placeholder = { Text(stringResource(R.string.conversacion_entrada)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = false,
+                maxLines = 3
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row {
+                Button(onClick = onEnviarTexto) {
+                    Text(stringResource(R.string.conversacion_enviar))
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(onClick = onHablar) {
+                    Text(
+                        stringResource(
+                            if (escuchando) R.string.conversacion_detener
+                            else R.string.conversacion_hablar
+                        )
+                    )
+                }
+                if (escuchando) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.conversacion_escuchando), color = Color.White)
                 }
             }
 
