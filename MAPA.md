@@ -97,8 +97,10 @@ nativo. Después, Sprint 4 (Catalejo + clima/tráfico) según V2 §14.
   `scripts/descargar-modelos.ps1` (hash verificado); prueba de gestos
   y de Identidad en su POCO: registro 3+3, reconocerme, medición de
   calibración con impostores adultos con consentimiento y borrado.
-- Revisar y fusionar en orden PR #1 → #2 → #3 → #4 → integración
-  SFace+WeSpeaker (van apilados).
+- PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
+  `72f714f`); revisar y fusionar en orden desde el PR #3 → #4 →
+  integración SFace+WeSpeaker (van apilados), cadena re-resuelta
+  contra esa main en la revista 20:30 del 2026-12-15.
 - Calibrar umbrales cara/voz con los puntajes del POCO y anotarlos
   aquí con datos y margen antes de fijarlos; sin calibrar, los
   provisionales (0.363/0.50) no son garantía.
@@ -314,3 +316,21 @@ Formato de cada nota:
 ```
 
 (Sin notas todavía.)
+
+### 2026-12-15 — segundo agente (Takamura) — re-resolución contra main (revista 20:30)
+- Hecho: Miguel fusionó el PR #1 y el PR #2 el 2026-12-15 y `main`
+  quedó en `72f714f`, con `IDENTIDAD.md` oficial (biblia de personaje,
+  voz es-ES, historia verdadera en redonda; decisión de Miguel) y la
+  nota de revisión de Saul del 2026-12-14 integrados desde `main`.
+  Este PR (#3) quedó sucio contra esa `main` por choque en `MAPA.md`
+  (ambas ramas lo agregaron con contenido distinto). Re-resuelto:
+  `main` integrada en esta rama y `MAPA.md` resuelto conservando la
+  versión del Sprint 2 (superset de la de `main`: mismo tronco, estado
+  y reporte del Sprint 2 encima), sin tocar código del Sprint 2.
+- Verificado (y cómo): simulación local de fusión de `main` en esta
+  rama (único conflicto: `MAPA.md`) y de esta rama re-resuelta en
+  cada rama superior de la cadena (#4→#13), todas limpias; PR leído
+  en vivo tras los empujes. Nada compilado en esta revista.
+- Pendiente: modelo de embeddings y calibración (como ya decía este
+  MAPA); fusión en orden por Miguel tras los gates.
+- No probado: nada en la PC ni en el POCO de Miguel en esta revista.
