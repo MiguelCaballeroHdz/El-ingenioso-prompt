@@ -97,14 +97,16 @@ fun nombreGesto(estado: Estado): String = stringResource(
 )
 
 /**
- * Expresión ilustrada de Numi según el gesto (ilustraciones del PR #10).
+ * Expresión ilustrada según el gesto, para cualquier personaje con
+ * ilustraciones en assets/personajes/<id>/ (Numi en el PR #10; Quijote,
+ * Dulcinea y Mist góticos anime 90 desde 2026-12-13).
  * Mapeo: reposo en IDLE/ESCUCHANDO (con parpadeo en el ciclo de parpadeo),
  * pensando en PENSANDO, hablando en CONTESTANDO, feliz en GUARDANDO
  * (guardado hecho) y parpadeo en DURMIENDO (ojos cerrados). ESCUCHANDO,
  * GUARDANDO y DURMIENDO no tienen ilustración propia: decisión anotada
  * para revisión.
  */
-fun expresionNumi(estado: Estado, parpadeando: Boolean): String = when (estado) {
+fun expresionAvatar(estado: Estado, parpadeando: Boolean): String = when (estado) {
     Estado.PENSANDO -> "pensando"
     Estado.CONTESTANDO -> "hablando"
     Estado.GUARDANDO -> "feliz"
@@ -187,15 +189,16 @@ fun AvatarView(
         else -> 0f
     }
 
-    // Numi ilustrada: si el personaje es numi y la ilustración existe en
-    // assets (PR #10), se muestra la imagen; si falta o no decodifica, se
-    // cae al busto vectorial de siempre. Nunca truena por una imagen.
+    // Avatar ilustrado: si el personaje tiene ilustraciones en
+    // assets/personajes/<id>/ (Numi en el PR #10; Quijote, Dulcinea y
+    // Mist góticos desde 2026-12-13), se muestra la imagen del gesto;
+    // si falta o no decodifica, se cae al busto vectorial de siempre.
+    // Nunca truena por una imagen.
     val contexto = LocalContext.current
-    val expresion = expresionNumi(estado, cicloParpadeo > 0.94f)
-    val bitmapNumi = remember(personaje, expresion) {
-        if (personaje.lowercase() != "numi") null
-        else runCatching {
-            contexto.assets.open("personajes/numi/$expresion.webp").use {
+    val expresion = expresionAvatar(estado, cicloParpadeo > 0.94f)
+    val bitmapIlustrado = remember(personaje, expresion) {
+        runCatching {
+            contexto.assets.open("personajes/${personaje.lowercase()}/$expresion.webp").use {
                 BitmapFactory.decodeStream(it)
             }
         }.getOrNull()
@@ -208,9 +211,9 @@ fun AvatarView(
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.Center
     ) {
-        if (bitmapNumi != null) {
+        if (bitmapIlustrado != null) {
             Image(
-                bitmap = bitmapNumi.asImageBitmap(),
+                bitmap = bitmapIlustrado.asImageBitmap(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
