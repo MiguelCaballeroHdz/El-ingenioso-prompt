@@ -64,6 +64,10 @@ fun coloresPersonaje(personaje: String): ColoresAvatar = when (personaje.lowerca
         primario = Color(0xFF9B7ED9),
         fondo = Color(0xFF241B3A)
     )
+    "numi" -> ColoresAvatar(
+        primario = Color(0xFF2EC4B6),
+        fondo = Color(0xFF0E2A2E)
+    )
     else -> ColoresAvatar( // quijote (y cualquier nombre desconocido)
         primario = Color(0xFFD4AF37),
         fondo = Color(0xFF2A2410)

@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  * - GUARDANDO dura [duracionGuardandoMs] (1 s por defecto) y no interrumpe:
  *   al terminar vuelve solo al estado base IDLE. Si llega otro gesto antes,
  *   el retorno se cancela.
- * - setPersonaje solo acepta quijote / dulcinea / mist. Un nombre desconocido
+ * - setPersonaje solo acepta quijote / dulcinea / mist / numi. Un nombre desconocido
  *   deja el personaje en el defecto (quijote), nunca crashea.
  * - siguienteGesto() es el recorrido de PRUEBA (tocar el avatar en el
  *   launcher): IDLE → ESCUCHANDO → GUARDANDO → PENSANDO → CONTESTANDO →
@@ -86,6 +86,6 @@ class AnimadorAvatar(
 
     companion object {
         const val PERSONAJE_DEFECTO = "quijote"
-        val PERSONAJES_VALIDOS = listOf("quijote", "dulcinea", "mist")
+        val PERSONAJES_VALIDOS = listOf("quijote", "dulcinea", "mist", "numi")
     }
 }

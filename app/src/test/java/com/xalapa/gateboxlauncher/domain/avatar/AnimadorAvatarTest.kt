@@ -56,12 +56,14 @@ class AnimadorAvatarTest {
     }
 
     @Test
-    fun `setPersonaje acepta los 3 y rechaza desconocidos`() {
+    fun `setPersonaje acepta los 4 y rechaza desconocidos`() {
         val a = animador()
         a.setPersonaje("dulcinea")
         assertEquals("dulcinea", a.personaje.value)
         a.setPersonaje("MIST")
         assertEquals("mist", a.personaje.value)
+        a.setPersonaje("Numi")
+        assertEquals("numi", a.personaje.value)
         a.setPersonaje("gandalf")
         assertEquals("quijote", a.personaje.value)
     }
