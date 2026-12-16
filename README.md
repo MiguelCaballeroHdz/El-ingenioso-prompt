@@ -14,12 +14,17 @@ La Biblioteca MD Pública es su librería semilla (memoria inicial de
 cultura general). Es el proyecto de largo plazo de Miguel; FotoVenta
 factura primero y lo financia.
 
-## Estado actual (2026-12-14)
+## Estado actual (2026-12-15)
 
 - **Estado hoy:** código completo en cadena de PRs hasta el #12
   (Sprints 0-3, identidad SFace+WeSpeaker, motor Qwen con llama.cpp
   oficial, Numi y avatares ilustrados góticos), más el PR #13 de orden
-  y documentación. **Nada fusionado a `main` todavía.**
+  y documentación. **PR #1 y PR #2 ya fusionados por Miguel el
+  2026-12-15** (`main` en `72f714f`); el resto de la cadena sigue
+  abierto y re-resuelto contra esa `main` (revista 20:30 del
+  2026-12-15). La identidad oficial vigente es `IDENTIDAD.md` en
+  `main`: biblia de personaje, voz es-ES e historia verdadera contada
+  en redonda; si otro documento la contradice, manda `IDENTIDAD.md`.
 - **Versión:** app `0.2.0-launcher` (versionCode 1), Android minSdk 26 /
   targetSdk 34, solo arm64-v8a.
 - **Modelo:** Qwen3-0.6B Q8_0 oficial (639 MB, Apache-2.0), fuera de
@@ -45,11 +50,12 @@ factura primero y lo financia.
 
 ### Fila de fusión única vigente
 
-#1 → #2 → #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13, con el #10
+#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13, con el #10
 (ilustraciones de Numi) a `main` al final y el #8 cerrándose sin
-fusionarse aparte al fusionar (absorbido por el #9). Ninguna otra fila
-manda; las menciones históricas en los documentos de sprint son
-historial, no la fila vigente.
+fusionarse aparte al fusionar (absorbido por el #9). El #1 y el #2 ya
+se fusionaron el 2026-12-15. Ninguna otra fila manda; las menciones
+históricas en los documentos de sprint son historial, no la fila
+vigente.
 
 ## Cómo correr y probar (honesto)
 
