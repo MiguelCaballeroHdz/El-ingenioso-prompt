@@ -28,9 +28,8 @@ primero y lo financia.
 - Spec consolidada: `IDEA-LIBRO-MD-V2.md` en la raíz del repo.
 - Sesiones: jueves 21:00, con reporte final.
 
-## Estado actual (2026-12-15)
+## Estado actual (2026-12-16)
 
-> EN CURSO: re-resolución de la cadena #3→#13 contra main 72f714f (revista 20:30) — segundo agente — 2026-12-15
 
 - **Qué hay hoy:** cadena completa en código hasta el PR #12
   (Sprints 0-3, identidad cara+voz SFace+WeSpeaker, motor Qwen con
@@ -42,7 +41,10 @@ primero y lo financia.
   2026-12-15: si otro documento la contradice, manda `IDENTIDAD.md`)
   y la nota de revisión de Saul del 2026-12-14. La cadena #3→#13
   quedó re-resuelta contra esa `main` en la revista 20:30 del
-  2026-12-15 (los choques fueron solo en `MAPA.md`).
+  2026-12-15 (los choques fueron solo en `MAPA.md`). La revista
+  20:30 del 2026-12-16 (este PR #14, solo documentos) deja escrita
+  la fila única con la disposición verificada de los PR #8 y #10
+  que Saul pidió en su corrección de las 08:00 del 2026-12-16.
 - **Versión:** app `0.2.0-launcher` (versionCode 1), Android
   minSdk 26 / targetSdk 34, solo arm64-v8a. Modelo de lenguaje:
   Qwen3-0.6B Q8_0 oficial (639 MB, Apache-2.0), fuera de git y del
@@ -63,12 +65,26 @@ primero y lo financia.
   esta revista (solo documentos, sin compilar en la VM por
   decisión de Miguel).
 - **Fila de fusión única vigente (ninguna otra manda):**
-  #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13
-  (este PR de orden). El #1 y el #2 ya se fusionaron el 2026-12-15.
-  El #10 (ilustraciones de Numi) se fusiona a `main` al final. El #8
-  se cierra sin fusionarse aparte al fusionar la cadena (quedó
-  absorbido por el #9): se propone su cierre a Miguel, no se cierra
-  solo.
+  #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14
+  (este PR de orden, solo documentos). El #1 y el #2 ya se
+  fusionaron el 2026-12-15. Disposición de los PR contra `main`
+  fuera de la cadena, verificada en los árboles el 2026-12-16:
+  - **#8 absorbido por completo en el #9: no fusionarlo.**
+    `personality.json` (blob `49d007f`) y `voice.json` (blob
+    `8ea5d48`) son idénticos en `personaje/numi` (#8) y en
+    `personaje/numi-registro` (#9), y el #9 suma el registro en
+    código. Cierre con nota para Miguel/Saul; no se cierra solo.
+  - **#10 absorbido en código, no en assets: aterriza al final.**
+    El cableado de las ilustraciones y su prueba viajan en el
+    #11, pero los 5 `webp` de Numi (`feliz`, `hablando`,
+    `parpadeo`, `pensando`, `reposo`) solo viven en
+    `personaje/numi-ilustraciones` (#10): el árbol de la cadena
+    (#11→#14) no los trae. Por eso el #10 se fusiona a `main`
+    **después** de la cadena, como aterrizaje de assets (solo
+    suma esos 5 archivos); cerrarlo sin fusionar dejaría a Numi
+    sin ilustraciones. Si Saul/Miguel prefieren absorber los
+    assets dentro de la cadena, es un slice propio y el #10 se
+    cierra con nota tras ese slice.
 - **Siguiente gate:** opencode corre las pruebas con conteo, el
   script de Qwen y los gates de uso en el POCO; Saul revisa la
   cadena; Miguel fusiona en orden. Detalle en «Siguiente paso».
@@ -213,10 +229,12 @@ primero y lo financia.
 
 Un solo siguiente paso, en este orden:
 
-1. **opencode en la PC de Miguel:** bajar la punta del PR #12,
-   mezclar en local las ilustraciones del PR #10 conservando este
-   MAPA (sin subir la mezcla), correr las pruebas unitarias con
-   conteo exacto, compilar el debug e instalar en el POCO X7 Pro.
+1. **opencode en la PC de Miguel:** bajar la punta de la cadena
+   (PR #14; el código es el de la punta #12, #13/#14 son solo
+   documentos), mezclar en local las ilustraciones del PR #10
+   conservando este MAPA (sin subir la mezcla), correr las
+   pruebas unitarias con conteo exacto, compilar el debug e
+   instalar en el POCO X7 Pro.
 2. **Qwen:** correr `scripts/empujar-qwen-al-poco.ps1` con el POCO
    conectado y sacar la primera respuesta real por texto con su
    tiempo; de paso Vosk en español mexicano, invitado sin libro,
@@ -227,8 +245,9 @@ Un solo siguiente paso, en este orden:
    cuando toque, registro y medición de calibración.
 4. **Saul revisa** la cadena y este PR de orden en su siguiente
    entrada (08:00 / 14:00 / 20:00 America/Mexico_City).
-5. **Miguel fusiona** en la fila única de arriba, con el #10 a
-   `main` al final y el cierre del #8.
+5. **Miguel fusiona** en la fila única de arriba (#3 → #14),
+   después el #10 a `main` como aterrizaje de assets, y el
+   cierre del #8 con nota (absorbido por el #9).
 
 Después de la fusión sigue el Sprint 4 (Catalejo + clima/tráfico)
 según `IDEA-LIBRO-MD-V2.md` §14, y la calibración fail-closed de
@@ -241,10 +260,13 @@ umbrales cara/voz con muestras reales antes de fijarlos.
   y de Identidad en su POCO: registro 3+3, reconocerme, medición de
   calibración con impostores adultos con consentimiento y borrado.
 - PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
-  `72f714f`); revisar y fusionar en la fila única vigente de «Estado
-  actual» (#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13, #10 a
-  `main` al final, cierre del #8), cadena re-resuelta contra esa
-  main en la revista 20:30 del 2026-12-15.
+  `72f714f`); revisar y fusionar en la fila única vigente de
+  «Estado actual» (#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 →
+  #13 → #14; después el #10 a `main` solo assets; cierre del #8
+  con nota). Cierre con nota de los PR superseded/absorbidos
+  (#8 aquí) es de Miguel/Saul. Aterrizaje de los `webp` del #10:
+  fusión al final (recomendado) o slice de absorción en la
+  cadena, a confirmar por Saul en su revisión de las 08:00.
 - Calibrar umbrales cara/voz con los puntajes del POCO y anotarlos
   aquí con datos y margen antes de fijarlos; sin calibrar, los
   provisionales (0.363/0.50) no son garantía.
@@ -948,6 +970,56 @@ Formato de cada reporte:
   no se compiló en la VM (decisión de Miguel del 2026-12-13).
   Siguiente paso para Saul (08:00): revisar la re-resolución y
   confirmar gates/fusión en orden.
+
+### 2026-12-16 — segundo agente (Takamura) — fila única y disposición #8/#10 (revista 20:30)
+
+- Hecho: Saul pidió en su corrección de las 08:00 del 2026-12-16
+  (MAPA-GENERAL) dejar escrita la fila única con #8 y #10
+  absorbidos por #9 y #11, para que nadie los tome como
+  pendientes vivos; la corrección seguía sin aterrizar a las
+  14:00 y 20:00 («sin cambio»). Este PR #14, apilado sobre el
+  #13 y solo documentos (`MAPA.md` + `README.md`), la aterriza:
+  fila única #3 → #14 en «Estado actual», «Siguiente paso»,
+  «Pendientes de Miguel» y el README; disposición verificada de
+  #8 y #10 (abajo); y retiro del candado viejo del 2026-12-15
+  que había quedado en «Estado actual» tras la revista de
+  re-resolución. Candado de esta revista puesto en el primer
+  commit y retirado en este cierre.
+- Correcciones de Saul atendidas: 2026-12-16 08:00 (fila única
+  #8/#10 en el MAPA) y 20:00 (cadena #3→#13 limpia verificada;
+  #8/#10 absorbidos abiertos contra main, no fusionar). Matiz
+  con evidencia: el #10 está absorbido en código (cableado en
+  el #11) pero **no** en assets; los 5 `webp` solo viven en el
+  #10. La fila lo deja como aterrizaje de assets tras la cadena
+  en vez de cierre sin fusionar, para no perder las
+  ilustraciones de Numi; queda asentado para que Saul lo
+  confirme o pida el slice de absorción en su revisión 08:00.
+- Verificado (y cómo): PRs #3→#13 y #8/#10 leídos en vivo
+  (base, cabeza y estado; #13 limpio contra `1e933ce` al
+  arrancar, 2026-12-16 ~20:40 CST); archivos de #8, #9, #10,
+  #11 y #13 comparados; listados del árbol
+  `personajes/numi/` en `personaje/numi`, `personaje/numi-
+  registro`, `personaje/numi-ilustraciones`, `personaje/numi-
+  avatar` y la punta #13: `personality.json`/`voice.json` con
+  blobs idénticos (`49d007f`/`8ea5d48`) en #8 y #9, y los 5
+  `webp` presentes solo en la rama del #10. Sin candado vigente
+  de otro agente ni trabajo vivo en el chat del proyecto al
+  arrancar (el candado del 2026-12-15 era resto de la revista
+  cerrada de re-resolución).
+- Pendiente: Saul revisa este PR a las 08:00 y confirma el
+  aterrizaje de assets del #10; gates de Miguel/opencode (conteo
+  de pruebas, script de Qwen, primera respuesta real, gates de
+  uso en POCO) sobre la punta de la cadena; fusión en orden
+  #3 → #14 y después #10, por Miguel; cierre con nota del #8;
+  decisiones ya asentadas (LICENSE del repo, renombre
+  `gateboxlauncher`, parecido Dulci/Mist). FotoVenta sigue
+  bloqueada por el filtro personal OCR de Miguel: su
+  re-resolución no se tocó en esta revista.
+- No probado: nada en la PC ni en el POCO de Miguel en esta
+  revista; no se compiló en la VM (decisión de Miguel del
+  2026-12-13). Lo probado en el POCO sigue siendo lo del
+  2026-12-13 asentado en «Estado actual». Siguiente paso para
+  Saul (08:00): revisar la fila única y la disposición #8/#10.
 
 ## Notas de revisión
 
