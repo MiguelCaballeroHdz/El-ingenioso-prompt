@@ -19,16 +19,20 @@ factura primero y lo financia.
 - **Estado hoy:** código completo en cadena de PRs hasta el #12
   (Sprints 0-3, identidad SFace+WeSpeaker, motor Qwen con llama.cpp
   oficial, Numi y avatares ilustrados góticos), más los PR #13 y
-  #14 de orden y documentación y el #15, que absorbe en la
+  #14 de orden y documentación, el #15, que absorbe en la
   cadena los 5 `webp` de Numi del #10 (decisión de Miguel del
-  2026-12-18). **PR #1 y PR #2 ya fusionados por
+  2026-12-18), y el #16, que corrige los dos gates que
+  fallaron en el rebuild del #15 (Vosk sobrescribía la
+  respuesta tras su timeout; el modelo afirmaba recuerdos
+  como invitado). **PR #1 y PR #2 ya fusionados por
   Miguel el 2026-12-15** (`main` en `72f714f`); el resto de la
   cadena sigue abierto y re-resuelto contra esa `main` (revista
   20:30 del 2026-12-15), con la fila única y la disposición de
   los PR #8/#10 escritas el 2026-12-16 y actualizada el
-  2026-12-18. La punta del #14 compiló en la PC de Miguel el
-  2026-12-18 (48/48, APK de 164 MB sin `webp` de Numi); no se
-  instaló en el POCO: el test va sobre la punta del #15. La identidad oficial vigente es `IDENTIDAD.md` en
+  2026-12-18. El rebuild del #15 corrió el 2026-12-18 en la
+  PC/POCO de Miguel: 48/48, Qwen empujado con hash idéntico y
+  primera respuesta real en 8.11 s; el test de las
+  correcciones va sobre la punta del #16. La identidad oficial vigente es `IDENTIDAD.md` en
   `main`: biblia de personaje, voz es-ES e historia verdadera contada
   en redonda; si otro documento la contradice, manda `IDENTIDAD.md`.
 - **Versión:** app `0.2.0-launcher` (versionCode 1), Android minSdk 26 /
@@ -38,27 +42,34 @@ factura primero y lo financia.
   `scripts/empujar-qwen-al-poco.ps1`. Voz a texto: Vosk español
   small-es-0.42. Identidad: SFace (cara) + WeSpeaker (voz), un solo
   motor ONNX. Licencias y atribución: `LICENCIAS-MODELOS.md`.
-- **Probado en el POCO de Miguel (2026-12-13, mezcla local de
-  opencode):** compiló, se instaló y arrancó; Quijote ilustrado con
-  gesto Contestando; Numi en Contestando con identidad invitado; Vosk
-  cargado; la ruta texto→motor respondió con fallback honesto sin
-  modelo («no te invento una respuesta»).
-- **No probado todavía:** primera respuesta real de Qwen, Dulci/Mist/
-  Numi ilustradas con todos los gestos, dictación real, reconocimiento
-  real con umbrales calibrados (provisionales cara 0.363 / voz 0.50) y
-  el Libro.md en flujo de dueño. El conteo de pruebas ya corrió en
-  la PC de Miguel (48/48 sobre el #14, 2026-12-18).
-- **Siguiente paso:** opencode recompila sobre la punta del #15
-  (Numi completa), corre pruebas con conteo y el script de
-  Qwen en la PC de Miguel, gates de uso en el POCO, revisión de Saul y
-  fusión en orden por Miguel. Detalle en el MAPA.
+- **Probado en el POCO de Miguel:** compilación, instalación y
+  arranque (2026-12-13); y en el rebuild del #15 (2026-12-18,
+  reporte de opencode): 48/48 pruebas, Qwen en el teléfono con
+  hash verificado, primera respuesta real («Hola, soy el
+  quijote. ¿Te ayudan?», 8.11 s), los 4 personajes ilustrados
+  con toque largo, gestos/respiración/parpadeo y
+  calor/memoria sin cierres. Fallaron Vosk (timeout que
+  pisaba la respuesta; frases TTS mal transcritas) y el
+  invitado (el modelo afirmó recuerdos): el #16 los corrige
+  en código, sin probar aún en el POCO.
+- **No probado todavía:** las correcciones del #16 en PC/POCO,
+  dictación con voz humana real, reconocimiento real con
+  umbrales calibrados (provisionales cara 0.363 / voz 0.50) y
+  el Libro.md en flujo de dueño.
+- **Siguiente paso:** opencode recompila sobre la punta del
+  #16, corre pruebas con conteo (48 + las nuevas), instala y
+  repite los dos gates que fallaron (voz real esperando 30 s
+  tras la respuesta; invitado preguntando por su libro),
+  revisión de Saul y fusión en orden por Miguel. Detalle en
+  el MAPA.
 - **Mapa del proyecto:** [`MAPA.md`](MAPA.md) — estado, fila de fusión,
   reportes de sesión y notas de revisión. Si este README y el MAPA
   difieren, manda el MAPA.
 
 ### Fila de fusión única vigente
 
-#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15. El #10
+#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15 →
+#16. El #10
 no se fusiona: el cableado de las ilustraciones de Numi viaja en
 el #11 y sus 5 `webp` entraron a la cadena en el #15 con los
 mismos blobs (verificado en vivo el 2026-12-18); se cierra con
@@ -75,8 +86,9 @@ Requisitos: PC con Android Studio (SDK 34, NDK 26.1.10909125, CMake
 X7 Pro). El repo aún no trae el jar del wrapper de Gradle: se genera
 en la PC antes del primer build.
 
-1. Bajar la punta de la cadena (PR #15; el código es el del #12 y
-   los `webp` de Numi ya viajan en la cadena: no hay que mezclar
+1. Bajar la punta de la cadena (PR #16; el código es el del #12
+   más las correcciones de Vosk e invitado del #16, y los
+   `webp` de Numi ya viajan en la cadena: no hay que mezclar
    el #10 en local).
 2. Descargar los pesos fuera de git con hash verificado:
    `scripts/descargar-modelos.ps1` (SFace, WeSpeaker, Vosk, Qwen) y
