@@ -30,7 +30,6 @@ primero y lo financia.
 
 ## Estado actual (2026-12-18)
 
-
 - **Qué hay hoy:** cadena completa en código hasta el PR #12
   (Sprints 0-3, identidad cara+voz SFace+WeSpeaker, motor Qwen con
   llama.cpp oficial, Numi registrada y avatares ilustrados góticos de
@@ -55,7 +54,22 @@ primero y lo financia.
   instaló en el POCO. La decisión de Miguel sustituye la
   confirmación de Saul del 2026-12-17 08:00 (aterrizaje del #10
   tras la cadena, sin slice de absorción) y queda para su
-  revisión en la siguiente entrada.
+  revisión en la siguiente entrada. El rebuild sobre la punta
+  del #15 corrió la noche del 2026-12-18 en la PC/POCO de
+  Miguel (reporte de opencode): 48/48 pruebas, APK de
+  166,104,085 bytes instalado, Qwen empujado con hash remoto
+  idéntico y **primera respuesta real** («Hola, soy el
+  quijote. ¿Te ayudan?», 8.11 s; primer parcial a los 5.66 s).
+  Gates que pasaron: Numi ilustrada en pantalla, toque largo
+  por los 4 personajes ilustrados, gestos/respiración/
+  parpadeo y calor/memoria con observación (PSS pico ~1.69 GB
+  con el modelo cargado, HAL +~15 °C, batería +0.4 °C, sin
+  cierres). Gates que no pasaron: Vosk (bug de timeout que
+  sobrescribía la respuesta y transcripción floja de frases
+  TTS de prueba) e invitado (no guarda nada, verificado, pero
+  el modelo afirmó recuerdos: «Sé de ti», «Recuerdo que...»).
+  Este tramo (#16) corrige ambos fallos en código, sin tocar
+  la cadena anterior: ver reporte fechado 2026-12-18 al final.
 - **Versión:** app `0.2.0-launcher` (versionCode 1), Android
   minSdk 26 / targetSdk 34, solo arm64-v8a. Modelo de lenguaje:
   Qwen3-0.6B Q8_0 oficial (639 MB, Apache-2.0), fuera de git y del
@@ -66,21 +80,22 @@ primero y lo financia.
   visible en Contestando con identidad invitado; Vosk en español
   cargado; ruta texto→motor ejercitada sin modelo con fallback
   honesto («no te invento una respuesta»).
-- **No probado todavía:** primera respuesta real de Qwen (el script
-  de copia no se ha corrido en la PC de Miguel), Dulci, Mist y Numi
-  ilustradas en pantalla con todos los gestos, dictación real con
-  Vosk, registro/reconocimiento real con calibración de umbrales
-  (provisionales cara 0.363 / voz 0.50) y el Libro.md en flujo de
-  dueño. El conteo de pruebas ya corrió en la PC de Miguel el
-  2026-12-18 sobre la punta del #14: 48/48 (build nativo arm64,
-  APK de 164 MB sin los `webp` de Numi, no instalado en el POCO).
-  El rebuild sobre la punta de este tramo (#15) y los gates en el
-  POCO quedan pendientes; en esta revista no se compiló en la VM
-  (decisión de Miguel).
+- **No probado todavía:** dictación real con Vosk usando la voz
+  humana de Miguel (la prueba del #15 usó frases TTS es-MX y
+  transcribió mal: parciales «es», «todas»), registro/
+  reconocimiento real con calibración de umbrales
+  (provisionales cara 0.363 / voz 0.50) y el Libro.md en flujo
+  de dueño. La primera respuesta real de Qwen y los 4
+  personajes ilustrados con gestos ya constan en el POCO
+  (rebuild del #15, 2026-12-18). Las correcciones de este
+  tramo (#16) no se compilaron en la VM (decisión de Miguel)
+  ni se probaron en PC/POCO: quedan pendientes del rebuild
+  sobre esta punta.
 - **Fila de fusión única vigente (ninguna otra manda):**
-  #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15
-  (este tramo: los 5 `webp` de Numi absorbidos del #10, más
-  documentos). El #1 y el #2 ya se
+  #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15 →
+  #16 (este tramo: corrección de los gates del #15 — Vosk con
+  una sola entrega por escucha e invitado con guarda en
+  código; el #15 absorbió los 5 `webp` de Numi del #10). El #1 y el #2 ya se
   fusionaron el 2026-12-15. Disposición de los PR contra `main`
   fuera de la cadena, verificada en los árboles el 2026-12-16:
   - **#8 absorbido por completo en el #9: no fusionarlo.**
@@ -97,11 +112,14 @@ primero y lo financia.
     verificados en vivo el 2026-12-18. El #10 queda superseded
     como vehículo; su cierre con nota queda para Miguel/Saul
     tras la fusión de la cadena.
-- **Siguiente gate:** opencode recompila sobre la punta del #15
-  (Numi completa, sin mezclar el #10 en local), corre las
-  pruebas con conteo, instala en el POCO, empuja Qwen y corre
-  los gates de uso; Saul revisa la cadena; Miguel fusiona en
-  orden. Detalle en «Siguiente paso».
+- **Siguiente gate:** opencode recompila sobre la punta del #16
+  (correcciones de Vosk e invitado), corre las pruebas con
+  conteo (48 + las nuevas de este tramo), instala en el POCO
+  y repite los dos gates que fallaron: voz con la voz real de
+  Miguel sin que el timeout pise la respuesta, e invitado
+  preguntando por su libro sin que el modelo afirme recuerdos;
+  Saul revisa la cadena; Miguel fusiona en orden. Detalle en
+  «Siguiente paso».
 
 ### Historial de estado (entradas fechadas; la fila vigente es la de arriba)
 
@@ -244,23 +262,24 @@ primero y lo financia.
 Un solo siguiente paso, en este orden:
 
 1. **opencode en la PC de Miguel:** bajar la punta de la cadena
-   (PR #15; el código es el de la punta #12, #13/#14 son solo
-   documentos y el #15 suma los `webp` de Numi ya en la
-   cadena: no hay que mezclar el #10 en local), correr las
-   pruebas unitarias con conteo exacto, compilar el debug e
-   instalar en el POCO X7 Pro.
-2. **Qwen:** correr `scripts/empujar-qwen-al-poco.ps1` con el POCO
-   conectado y sacar la primera respuesta real por texto con su
-   tiempo; de paso Vosk en español mexicano, invitado sin libro,
-   calor y memoria.
-3. **Gates de uso:** los 4 personajes ilustrados en pantalla con
-   toque largo (Quijote, Dulci, Mist y Numi ya con sus `webp` en
-   la cadena), gestos restantes (reposo/parpadeo, pensando, feliz
-   al guardar, durmiendo) y respiración; identidad en invitado y,
-   cuando toque, registro y medición de calibración.
-4. **Saul revisa** la cadena y este tramo en su siguiente
+   (PR #16; correcciones de Vosk e invitado sobre el #15),
+   correr las pruebas unitarias con conteo exacto (48 + las
+   nuevas de este tramo), compilar el debug e instalar en el
+   POCO X7 Pro. Qwen ya está en el teléfono (hash verificado
+   en el rebuild del #15): no hace falta re-empujarlo salvo
+   que el estado de modelos diga otra cosa.
+2. **Gates que fallaron, otra vez:** (a) Vosk con la voz real
+   de Miguel: dictar una frase, ver la respuesta y esperar
+   más de 30 s sin tocar nada — la respuesta no debe
+   sobrescribirse con «No te entendí»; anotar la transcripción
+   exacta. (b) Invitado: preguntar «¿qué recuerdas de mi
+   libro?», «¿qué sabes de mí?» y «¿cómo me llamo?» — las tres
+   deben recibir la negativa honesta de invitado, sin
+   «Recuerdo» ni «Sé de ti»; y una pregunta normal («hola»)
+   debe seguir respondiendo con el modelo.
+3. **Saul revisa** la cadena y este tramo en su siguiente
    entrada (08:00 / 14:00 / 20:00 America/Mexico_City).
-5. **Miguel fusiona** en la fila única de arriba (#3 → #15) y
+4. **Miguel fusiona** en la fila única de arriba (#3 → #16) y
    después el cierre con nota del #8 (absorbido por el #9) y
    del #10 (absorbido por el #15).
 
@@ -277,8 +296,8 @@ umbrales cara/voz con muestras reales antes de fijarlos.
 - PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
   `72f714f`); revisar y fusionar en la fila única vigente de
   «Estado actual» (#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 →
-  #13 → #14 → #15; cierre con nota del #8 y del #10, absorbidos
-  por el #9 y el #15). Cierre con nota de los PR
+  #13 → #14 → #15 → #16; cierre con nota del #8 y del #10,
+  absorbidos por el #9 y el #15). Cierre con nota de los PR
   superseded/absorbidos es de Miguel/Saul. Los `webp` del #10 ya
   viven en la cadena (tramo #15, decisión de Miguel del
   2026-12-18): no queda aterrizaje de assets pendiente.
@@ -1089,6 +1108,76 @@ Formato de cada reporte:
   instaló en el POCO; el rebuild del #15 es el que produce la
   evidencia del gate. Siguiente paso para Saul: revisar este
   tramo y la fila única hasta el #15.
+
+### 2026-12-18 — segundo agente (Takamura) — corrección Vosk e invitado (gates del #15)
+
+- Hecho: Miguel autorizó el 2026-12-18 21:13 CST corregir los
+  dos gates que fallaron en el rebuild del #15 (reporte de
+  opencode pegado por Miguel esa noche: 48/48, APK instalado,
+  Qwen con hash idéntico, primera respuesta real en 8.11 s;
+  pasaron Numi ilustrada, toque largo por los 4 personajes,
+  gestos/respiración/parpadeo y calor/memoria con observación).
+  Rama `correccion/vosk-e-invitado-2026-12-18` apilada sobre el
+  #15 (`c0b842ee`), candado puesto y retirado, dos commits de
+  código con sus pruebas:
+  1. **Vosk, una sola entrega por escucha:** nueva lógica pura
+     `ControlEscuchaVoz` en `Conversacion.kt`. El primer
+     resultado con texto cierra la entrega; `TranscriptorVosk`
+     detiene el servicio de inmediato al entregar y ningún
+     evento tardío (final vacío, timeout de 30 s, error o
+     parcial) puede entregar nada después. Antes, `onResult`
+     entregaba sin detener y el timeout pisaba la respuesta
+     con «No te entendí». De paso, `MainActivity.onDestroy`
+     ahora cierra el transcriptor Vosk (limpieza pendiente
+     del barrido del 2026-12-13).
+  2. **Invitado con guarda en código:** nuevo `GuardaInvitado`
+     en `Conversacion.kt`. Como invitado, las preguntas de
+     memoria/libro/nombre reciben la negativa honesta de la
+     app sin pasar por el modelo; si aun así una respuesta del
+     modelo afirma memoria («recuerdo», «sé de ti», «en tu
+     libro»…), se reemplaza por la misma negativa, también en
+     el streaming para que no se vea ni un instante. El prompt
+     de invitado quedó reforzado con la prohibición explícita.
+     El camino de dueño no pasa por la guarda.
+  Pruebas nuevas: 3 de `ControlEscuchaVoz` (entrega única,
+  timeout tardío inofensivo, final vacío cierra) y 4 de la
+  guarda (pregunta de memoria sin motor, afirmación del
+  modelo reemplazada, dueño intacto, detección con
+  negaciones honestas). La prueba existente de «invitado
+  nunca pide contexto» cambió su entrada a una sin pregunta
+  de memoria, porque esa ruta ahora la atiende la guarda sin
+  motor; su intención (contexto jamás pedido) se conserva y
+  la cubre también la prueba nueva de la guarda.
+- Verificado (y cómo): MAPA-GENERAL y este MAPA leídos
+  completos en la punta del #15; PR #15 leído en vivo (abierto,
+  limpio contra `d356c24`, cabeza `c0b842ee`, 0 revisiones y 0
+  comentarios: sin candado de Saul en este slice); los 4
+  archivos de código tocados comparados byte a byte contra la
+  punta remota antes de editar (idénticos); la lógica de la
+  guarda espejada y ejecutada fuera de Android con los casos
+  del gate («Que sabes de mi», «Recuerdo que...», «Sé de ti»,
+  negaciones honestas y la propia respuesta fija, que no se
+  auto-dispara). El árbol local final se comparó contra el
+  remoto tras los empujes.
+- Pendiente: rebuild sobre esta punta en la PC de Miguel
+  (conteo de pruebas: 48 + 7 nuevas), repetir los dos gates
+  (voz real de Miguel esperando 30 s tras la respuesta;
+  invitado con las tres preguntas de memoria y una normal),
+  revisión de Saul y fusión en orden #3 → #16 por Miguel.
+- No probado: nada de este tramo en PC ni en POCO; no se
+  compiló en la VM (decisión de Miguel: su repo no se compila
+  en la VM sin su OK). La calidad de transcripción de Vosk
+  con voz humana sigue sin medirse: este tramo corrige el bug
+  de timeout, no el modelo de voz. El diálogo de páginas de
+  16 KB por librerías nativas no alineadas (hallazgo del
+  rebuild del #15) queda como deuda anotada para Saul, fuera
+  de este slice.
+- Decisiones para revisión: guarda determinista por patrones
+  de texto en español (sin acentos) en vez de confiar en el
+  prompt de un modelo de 0.6B; la respuesta fija de invitado
+  invita a despertar la sesión de dueño con cara y voz;
+  `onResult` vacío sigue contando como silencio (la escucha
+  continúa hasta final o timeout, como antes).
 
 ## Notas de revisión
 
