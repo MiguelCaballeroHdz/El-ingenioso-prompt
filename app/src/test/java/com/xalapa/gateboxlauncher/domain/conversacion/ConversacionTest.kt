@@ -50,11 +50,74 @@ class ConversacionTest {
             sesion = SesionIdentidad { 1_000L },
             proveedorContexto = { pidioContexto = true; listOf("secreto") }
         )
-        val r = conversador.responder(EntradaUsuario("¿qué sabes de mí?", OrigenEntrada.TEXTO), "quijote")
+        // Entrada sin pregunta de memoria: esa ruta ahora la atiende la
+        // guarda de invitado sin motor (ver pruebas de GuardaInvitado).
+        val r = conversador.responder(EntradaUsuario("hola, ¿qué tal?", OrigenEntrada.TEXTO), "quijote")
         assertFalse(pidioContexto)
         assertFalse(r.usoContextoMaestro)
         assertFalse(motor.ultimoPrompt.contains("secreto"))
         assertTrue(motor.ultimoPrompt.contains("invitado"))
+    }
+
+    @Test
+    fun invitadoPreguntaDeMemoriaRecibeNegativaSinMotor() = runBlocking {
+        var pidioContexto = false
+        val motor = MotorFalso("Recuerdo que tu llanta es 205/55.")
+        val conversador = Conversador(
+            motor = motor,
+            sesion = SesionIdentidad { 1_000L },
+            proveedorContexto = { pidioContexto = true; listOf("secreto") }
+        )
+        val r = conversador.responder(
+            EntradaUsuario("¿qué recuerdas de mi libro?", OrigenEntrada.TEXTO), "quijote"
+        )
+        assertEquals(GuardaInvitado.RESPUESTA_FIJA, r.respuesta)
+        assertFalse(r.esDueno)
+        assertFalse(r.usoContextoMaestro)
+        assertFalse(pidioContexto)
+        // El modelo ni siquiera se llamó: no hay prompt armado.
+        assertEquals("", motor.ultimoPrompt)
+    }
+
+    @Test
+    fun invitadoModeloQueAfirmaMemoriaSeReemplaza() = runBlocking {
+        val motor = MotorFalso("Recuerdo que tu llanta es 205/55.")
+        val conversador = Conversador(motor = motor, sesion = SesionIdentidad { 1_000L })
+        val parciales = mutableListOf<String>()
+        val r = conversador.responder(
+            EntradaUsuario("cuéntame de mi llanta", OrigenEntrada.TEXTO), "quijote"
+        ) { parciales.add(it) }
+        assertEquals(GuardaInvitado.RESPUESTA_FIJA, r.respuesta)
+        // Ni el streaming muestra la afirmación de memoria.
+        assertTrue(parciales.none { it.contains("Recuerdo") })
+    }
+
+    @Test
+    fun duenoNoPasaPorLaGuardaDeInvitado() = runBlocking {
+        val motor = MotorFalso("Recuerdo que tu llanta es 205/55.")
+        val conversador = Conversador(
+            motor = motor,
+            sesion = sesionDueno(),
+            proveedorContexto = { listOf("DATO: llanta 205/55") }
+        )
+        val r = conversador.responder(
+            EntradaUsuario("¿qué recuerdas de mi libro?", OrigenEntrada.TEXTO), "quijote"
+        )
+        assertTrue(r.esDueno)
+        assertTrue(r.respuesta.contains("Recuerdo"))
+    }
+
+    @Test
+    fun guardaDetectaPreguntasYAfirmaciones() {
+        assertTrue(GuardaInvitado.esPreguntaDeMemoria("Que sabes de mi"))
+        assertTrue(GuardaInvitado.esPreguntaDeMemoria("¿cómo me llamo?"))
+        assertTrue(GuardaInvitado.esPreguntaDeMemoria("¿qué recuerdas de mi libro?"))
+        assertFalse(GuardaInvitado.esPreguntaDeMemoria("hola, ¿qué tal?"))
+        assertTrue(GuardaInvitado.afirmaMemoria("Sé de ti. ¿Quieres más?"))
+        assertTrue(GuardaInvitado.afirmaMemoria("Recuerdo que..."))
+        assertFalse(GuardaInvitado.afirmaMemoria("Eso no lo tengo guardado."))
+        assertFalse(GuardaInvitado.afirmaMemoria("No recuerdo nada de ti."))
+        assertFalse(GuardaInvitado.afirmaMemoria("Hola, soy el quijote."))
     }
 
     @Test

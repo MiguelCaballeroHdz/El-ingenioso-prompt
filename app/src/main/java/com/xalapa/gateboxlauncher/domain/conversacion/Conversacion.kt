@@ -113,7 +113,10 @@ object PromptMaestro {
                 }
             } else if (!esDueno) {
                 append("\nEstás hablando con un invitado: no tienes acceso a su libro,")
-                append(" no afirmes recordar nada de él y dilo si pregunta por su libro.")
+                append(" no guardas nada de él y no lo conoces. Si pregunta qué sabes")
+                append(" o recuerdas de él, o por su libro o su nombre, responde que")
+                append(" como invitado no tienes acceso a su libro y no guardas nada.")
+                append(" Nunca digas «recuerdo», «sé de ti» ni afirmes conocerlo.")
             }
         }
         return buildString {
@@ -152,6 +155,74 @@ object RevisorRespuesta {
     }
 }
 
+/**
+ * Guarda de invitado en código, no solo en el prompt (gate del POCO,
+ * 2026-12-18): el modelo de 0.6B respondió «Recuerdo que...» y «Sé de
+ * ti» a un invitado pese a que el prompt lo prohíbe. Fail-closed:
+ * - Las preguntas de memoria/libro/nombre de un invitado reciben la
+ *   negativa honesta de la app sin pasar por el modelo.
+ * - Si aun así una respuesta del modelo afirma memoria, se reemplaza
+ *   por la misma negativa (también en el streaming, para que la
+ *   afirmación no se vea ni un instante).
+ * El camino de dueño no pasa por esta guarda.
+ */
+object GuardaInvitado {
+    const val RESPUESTA_FIJA =
+        "Como invitado no tengo acceso a tu libro ni guardo nada de ti, " +
+            "así que no puedo recordar cosas tuyas. Si eres el dueño, " +
+            "despierta tu sesión con tu cara y tu voz."
+
+    private val PREGUNTAS_MEMORIA = listOf(
+        "recuerda", "sabes de mi", "sabes sobre mi", "que sabes",
+        "mi libro", "tu libro", "como me llamo", "mi nombre",
+        "quien soy", "tienes guardado", "guardaste", "datos de mi",
+        "conoces de mi"
+    )
+
+    private val NEGACIONES_HONESTAS = listOf(
+        "no lo tengo guardado", "no tengo guardado", "no recuerd",
+        "no se de ti", "no guardo", "no tengo acceso", "no te conozco",
+        "no se tu nombre", "no puedo recordar", "no afirmo recordar"
+    )
+
+    // «recuerd» sin la última letra: atrapa la afirmación también a
+    // media palabra en el streaming (recuerdo/recuerda/recuerdas).
+    private val AFIRMACIONES_MEMORIA = listOf(
+        "recuerd", "se de ti", "en tu libro", "tu libro dice",
+        "tengo guardado", "te conozco", "tu nombre es", "te llamas",
+        "se quien eres"
+    )
+
+    fun esPreguntaDeMemoria(texto: String): Boolean {
+        val t = normalizar(texto)
+        return PREGUNTAS_MEMORIA.any { t.contains(it) }
+    }
+
+    fun afirmaMemoria(respuesta: String): Boolean {
+        var t = normalizar(respuesta)
+        // Las negaciones honestas («no lo tengo guardado») no cuentan.
+        for (negacion in NEGACIONES_HONESTAS) t = t.replace(negacion, " ")
+        return AFIRMACIONES_MEMORIA.any { t.contains(it) }
+    }
+
+    private fun normalizar(texto: String): String {
+        val sb = StringBuilder()
+        for (c in texto.lowercase()) {
+            sb.append(
+                when (c) {
+                    'á' -> 'a'
+                    'é' -> 'e'
+                    'í' -> 'i'
+                    'ó' -> 'o'
+                    'ú', 'ü' -> 'u'
+                    else -> c
+                }
+            )
+        }
+        return sb.toString()
+    }
+}
+
 data class ResultadoConversacion(
     val respuesta: String,
     val esDueno: Boolean,
@@ -185,6 +256,17 @@ class Conversador(
                 motorDisponible = motor.estado().disponible
             )
         }
+        // Fail-closed: invitado que pregunta por memoria/libro/nombre
+        // recibe la negativa honesta de la app, sin pasar por el modelo
+        // (el prompt solo no bastó en el gate del POCO, 2026-12-18).
+        if (!esDueno && GuardaInvitado.esPreguntaDeMemoria(texto)) {
+            return ResultadoConversacion(
+                respuesta = GuardaInvitado.RESPUESTA_FIJA,
+                esDueno = false,
+                usoContextoMaestro = false,
+                motorDisponible = motor.estado().disponible
+            )
+        }
         // Fail-closed: como invitado ni se pide el contexto del Maestro.
         val contexto = if (esDueno) {
             try { proveedorContexto() } catch (e: Exception) { emptyList<String>() }
@@ -211,8 +293,12 @@ class Conversador(
             motor.generar(prompt, PromptMaestro.MAX_TOKENS_RESPUESTA) { crudoParcial ->
                 // El parcial pasa por la misma limpieza y revisor que el
                 // final: nada de fugas del prompt ni a media respuesta.
+                // Como invitado tampoco se muestra un parcial que afirme
+                // memoria: el final lo reemplaza la guarda.
                 val parcial = PromptMaestro.limpiarRespuesta(crudoParcial)
-                if (parcial.isNotBlank() && RevisorRespuesta.revisar(parcial)) {
+                if (parcial.isNotBlank() && RevisorRespuesta.revisar(parcial) &&
+                    (esDueno || !GuardaInvitado.afirmaMemoria(parcial))
+                ) {
                     alParcial(parcial)
                 }
             }
@@ -225,10 +311,14 @@ class Conversador(
             )
         }
         val limpia = PromptMaestro.limpiarRespuesta(cruda)
-        val respuesta = if (RevisorRespuesta.revisar(limpia)) {
-            limpia
-        } else {
-            "Eso no lo tengo guardado y no te lo voy a inventar."
+        val respuesta = when {
+            !RevisorRespuesta.revisar(limpia) ->
+                "Eso no lo tengo guardado y no te lo voy a inventar."
+            // Red de seguridad: invitado nunca afirma memoria, aunque
+            // el modelo lo intente.
+            !esDueno && GuardaInvitado.afirmaMemoria(limpia) ->
+                GuardaInvitado.RESPUESTA_FIJA
+            else -> limpia
         }
         return ResultadoConversacion(
             respuesta = respuesta,
