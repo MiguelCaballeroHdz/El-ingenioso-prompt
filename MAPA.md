@@ -30,6 +30,7 @@ primero y lo financia.
 
 ## Estado actual (2026-12-18)
 
+EN CURSO: corrección Vosk e invitado (gates del #15) — segundo agente — 2026-12-18
 
 - **Qué hay hoy:** cadena completa en código hasta el PR #12
   (Sprints 0-3, identidad cara+voz SFace+WeSpeaker, motor Qwen con
