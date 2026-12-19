@@ -463,6 +463,9 @@ class MainActivity : ComponentActivity() {
         motorQwen?.cancelar()
         motorQwen?.close()
         motorQwen = null
+        // Cerrar también Vosk: sin esto el servicio de escucha y el
+        // modelo de voz quedan vivos tras la activity.
+        if (::transcriptorVosk.isInitialized) transcriptorVosk.cerrar()
         super.onDestroy()
     }
 

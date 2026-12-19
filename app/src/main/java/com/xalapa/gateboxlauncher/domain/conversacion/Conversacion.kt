@@ -299,6 +299,55 @@ object ParserVosk {
     }
 }
 
+/**
+ * Control de una escucha de voz: una sola entrega por sesión.
+ *
+ * Gate del POCO (2026-12-18): Vosk entregaba la frase en onResult pero
+ * el servicio seguía escuchando; ~30 s después su timeout llamaba al
+ * final vacío y la UI sobrescribía la respuesta ya mostrada con
+ * «No te entendí». Esta lógica pura hace que el primer final con texto
+ * cierre la escucha y que ningún evento tardío (final vacío, timeout o
+ * error) pueda entregar nada después.
+ */
+class ControlEscuchaVoz {
+    var entregado: Boolean = false
+        private set
+
+    fun reiniciar() {
+        entregado = false
+    }
+
+    /** Resultado por frase (onResult): entrega solo texto no vacío, una
+     *  sola vez. Un resultado vacío es silencio: se sigue escuchando. */
+    fun alResultado(texto: String): String? {
+        if (entregado || texto.isBlank()) return null
+        entregado = true
+        return texto
+    }
+
+    /** Resultado final de la sesión (onFinalResult): cierra la escucha
+     *  aunque venga vacío, salvo que una frase ya se haya entregado. */
+    fun alFinal(texto: String): String? {
+        if (entregado) return null
+        entregado = true
+        return texto
+    }
+
+    /** Timeout sin frase cerrada: avisa "" solo si nada se entregó. */
+    fun alTimeout(): String? {
+        if (entregado) return null
+        entregado = true
+        return ""
+    }
+
+    /** Error: solo se reporta si la escucha no entregó ya una frase. */
+    fun alError(): Boolean {
+        if (entregado) return false
+        entregado = true
+        return true
+    }
+}
+
 /** Comprobación barata de un archivo GGUF: magia "GGUF" al inicio. */
 object ValidadorGguf {
     fun esGguf(primerosBytes: ByteArray): Boolean =

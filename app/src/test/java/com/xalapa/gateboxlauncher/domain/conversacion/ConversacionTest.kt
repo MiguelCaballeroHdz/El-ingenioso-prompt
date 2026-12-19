@@ -140,6 +140,41 @@ class ConversacionTest {
     }
 
     @Test
+    fun escuchaEntregaUnaSolaVezYTimeoutTardioNoPisa() {
+        val control = ControlEscuchaVoz()
+        assertEquals("hola sancho", control.alResultado("hola sancho"))
+        assertTrue(control.entregado)
+        // El timeout de los 30 s y un final tardío ya no entregan nada:
+        // la respuesta mostrada no se sobrescribe con «No te entendí».
+        assertEquals(null, control.alTimeout())
+        assertEquals(null, control.alFinal(""))
+        assertEquals(null, control.alResultado("otra frase"))
+        assertFalse(control.alError())
+    }
+
+    @Test
+    fun escuchaSinFraseTimeoutAvisaVacioUnaVez() {
+        val control = ControlEscuchaVoz()
+        // Resultado vacío = silencio: se sigue escuchando, no entrega.
+        assertEquals(null, control.alResultado(""))
+        assertFalse(control.entregado)
+        assertEquals("", control.alTimeout())
+        assertEquals(null, control.alTimeout())
+        assertEquals(null, control.alFinal("tarde"))
+    }
+
+    @Test
+    fun escuchaFinalCierraAunqueVengaVacio() {
+        val control = ControlEscuchaVoz()
+        assertEquals("", control.alFinal(""))
+        assertEquals(null, control.alResultado("hola"))
+        // Una escucha nueva vuelve a entregar.
+        control.reiniciar()
+        assertFalse(control.entregado)
+        assertEquals("hola", control.alResultado("hola"))
+    }
+
+    @Test
     fun validadorGguf() {
         assertTrue(ValidadorGguf.esGguf(byteArrayOf(0x47, 0x47, 0x55, 0x46, 3)))
         assertFalse(ValidadorGguf.esGguf(byteArrayOf(0x50, 0x4B, 3, 4)))
