@@ -1,58 +1,145 @@
+# Libro.md — El-ingenioso-prompt
 
-# GATEBOX LAUNCHER - ONE ZOOM EDITION
-## Visión / Norte del proyecto
-"Crear un compañero vivo que viva en tu teléfono, no una app que abras. Un ser que te reconoce, te recuerda y te acompaña, con la filosofía del código limpio: no avanzar sin test."
+Compañero local que vive en el teléfono (launcher/widget) con memoria en
+**Libro.md**: el producto es el libro Markdown del usuario, no la app.
+Borrador de día → consolidación de noche → Maestro (DATO / REGLA /
+RECUERDO, se descarta BASURA) → Tomos cuando crece. El compañero es
+Quijote y el usuario es Sancho; lo acompañan Dulcinea, Mist y Numi
+(representante del sector esotérico). Todo corre en el teléfono:
+identidad cara+voz con modo invitado, conversación con modelo local y
+voz a texto local. Sin nube para lo personal: si no está en el libro,
+dice «no lo tengo guardado», nunca inventa recuerdos.
 
-Non progredi sine teste.
+La Biblioteca MD Pública es su librería semilla (memoria inicial de
+cultura general). Es el proyecto de largo plazo de Miguel; FotoVenta
+factura primero y lo financia.
 
-### Dispositivo final
-- **Unihertz Atom / One Zoom**: 4" pantalla, Android 11+, Snapdragon, 6GB RAM, 128GB.
-- **Batería pequeña**: Todo debe ser OLED negro puro #0A0A0A, WorkManager, no servicios en foreground eternos.
-- **Sensores a exprimir**: Cámara frontal (perceptor), Micrófono (Vosk), Acelerómetro (detectar si lo levantas), Luz ambiental (capa estelar), GPS (Xalapa fog).
-- **Permisos desde instalación**: CAMERA, RECORD_AUDIO, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, READ_MEDIA_IMAGES
+## Estado actual (2026-12-16)
 
-### Mapa Conceptual
-[UI Launcher] -> [Orquestador / El Rey] -> [Perceptor, Memoria, Personalidad, Buscador, Revisor, Aprobador, Animador]
-Perceptor solo mira, Memoria guarda en Room, Personalidad razona con JSON, Buscador solo si memoria falla, Revisor y Aprobador filtran, Animador mueve Live2D.
+- **Estado hoy:** código completo en cadena de PRs hasta el #12
+  (Sprints 0-3, identidad SFace+WeSpeaker, motor Qwen con llama.cpp
+  oficial, Numi y avatares ilustrados góticos), más los PR #13 y
+  #14 de orden y documentación. **PR #1 y PR #2 ya fusionados por
+  Miguel el 2026-12-15** (`main` en `72f714f`); el resto de la
+  cadena sigue abierto y re-resuelto contra esa `main` (revista
+  20:30 del 2026-12-15), con la fila única y la disposición de
+  los PR #8/#10 escritas el 2026-12-16. La identidad oficial vigente es `IDENTIDAD.md` en
+  `main`: biblia de personaje, voz es-ES e historia verdadera contada
+  en redonda; si otro documento la contradice, manda `IDENTIDAD.md`.
+- **Versión:** app `0.2.0-launcher` (versionCode 1), Android minSdk 26 /
+  targetSdk 34, solo arm64-v8a.
+- **Modelo:** Qwen3-0.6B Q8_0 oficial (639 MB, Apache-2.0), fuera de
+  git y fuera del APK; se copia al teléfono con
+  `scripts/empujar-qwen-al-poco.ps1`. Voz a texto: Vosk español
+  small-es-0.42. Identidad: SFace (cara) + WeSpeaker (voz), un solo
+  motor ONNX. Licencias y atribución: `LICENCIAS-MODELOS.md`.
+- **Probado en el POCO de Miguel (2026-12-13, mezcla local de
+  opencode):** compiló, se instaló y arrancó; Quijote ilustrado con
+  gesto Contestando; Numi en Contestando con identidad invitado; Vosk
+  cargado; la ruta texto→motor respondió con fallback honesto sin
+  modelo («no te invento una respuesta»).
+- **No probado todavía:** primera respuesta real de Qwen, Dulci/Mist/
+  Numi ilustradas con todos los gestos, dictación real, reconocimiento
+  real con umbrales calibrados (provisionales cara 0.363 / voz 0.50),
+  el Libro.md en flujo de dueño y el conteo de pruebas de opencode.
+- **Siguiente paso:** opencode corre pruebas con conteo y el script de
+  Qwen en la PC de Miguel, gates de uso en el POCO, revisión de Saul y
+  fusión en orden por Miguel. Detalle en el MAPA.
+- **Mapa del proyecto:** [`MAPA.md`](MAPA.md) — estado, fila de fusión,
+  reportes de sesión y notas de revisión. Si este README y el MAPA
+  difieren, manda el MAPA.
 
-Personajes: /personajes/{quijote, dulcinea, mist} - cada uno con personality.json + voice.json + model/
+### Fila de fusión única vigente
 
-### SDD - Sprints - No avanzar sin palomita
-Sprint 0: CIMIENTOS - Proyecto compila, Launcher HOME funciona, pide permisos, rotación OK, settings button.
-Sprint 1: OLA MUNDO VIVO - Live2D Idle respira >55 FPS, OLED negro, test FPS.
-Sprint 2: ME RECONOCE - Face clustering 2 personas >95%, no guarda fotos, solo embeddings.
-Sprint 3: ME HABLA - Gemma 2B Q4 local responde con personalidad de personaje activo, STT Vosk.
-Sprint 4: SABE BUSCAR - Catalejo busca con Jsoup, solo si memoria dice no se.
-Sprint 5: RECUERDA - Diario 23:11 WorkManager escribe libro_de_caballerias.txt.
-Sprint 6: LAUNCHER COMPLETO - Dock apps, capa estelar Xalapa, rotación, cero apps mode.
+#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14. Después, el
+#10 a `main` como aterrizaje de assets: el cableado de las
+ilustraciones de Numi viaja en el #11, pero los 5 `webp` solo
+viven en el #10. El #8 no se fusiona: quedó absorbido por completo
+en el #9 (mismos `personality.json`/`voice.json`, verificado por
+blob) y se cierra con nota. El #1 y el #2 ya se fusionaron el
+2026-12-15. Ninguna otra fila manda; las menciones históricas en
+los documentos de sprint son historial, no la fila vigente.
 
-### Puntos flacos reforzados ahora
-- RAM: Gemma 2B Q4 + no cargar 3 modelos Live2D a la vez, solo activo.
-- Batería: Perceptor se apaga en doze, WorkManager no AlarmManager.
-- Privacidad: embeddings en /data privado, no en DCIM.
+## Cómo correr y probar (honesto)
 
+Requisitos: PC con Android Studio (SDK 34, NDK 26.1.10909125, CMake
+3.22.1), JDK 17 y un teléfono Android arm64 (el de Miguel es un POCO
+X7 Pro). El repo aún no trae el jar del wrapper de Gradle: se genera
+en la PC antes del primer build.
 
-## V4 PULIDO - ANTES DE DARLE - Con Qwen 0.6B 484MB
+1. Bajar la punta de la cadena (PR #14; el código es el del #12) y,
+   para ver a Numi ilustrada antes de fusionar el #10, mezclar en
+   local las ilustraciones del PR #10 conservando el MAPA, sin
+   subir la mezcla.
+2. Descargar los pesos fuera de git con hash verificado:
+   `scripts/descargar-modelos.ps1` (SFace, WeSpeaker, Vosk, Qwen) y
+   `scripts/descargar-llama-cpp.ps1` (motor, tag fijado).
+3. Correr las pruebas unitarias y el build debug; instalar en el
+   teléfono.
+4. Copiar Qwen al teléfono con `scripts/empujar-qwen-al-poco.ps1` y
+   confirmar en la app que el estado de modelos dice Qwen listo.
+5. Probar: texto y voz, invitado sin libro, toque largo para recorrer
+   personajes, gestos e Identidad (registro, reconocerme, medición).
 
-Modelo elegido: qwen3-0.6b-q4_k_m.gguf (484MB) - El usuario lo tiene. 
-Por qué sirve:
-- RAM: 484MB modelo + 300MB KV cache = ~800MB total vs 2.2GB Gemma. Nos deja 2GB libres en One Zoom 4GB.
-- Velocidad: En Snapdragon 675 (Adreno 612) inferencia ~ 18 tok/s vs 5 tok/s de Gemma. Responde en <1s.
-- Español: Qwen3 está entrenado en ES, maneja bien "vos" cervantino y "wey" xalapeño.
-- Contras: Menos poesía profunda, hay que darle 100 frases ejemplo en prompt para que no se vaya.
+Guía completa del motor y fallos comunes: `MOTOR-LLAMA-CPP.md`.
+Las pruebas en PC y teléfono las hace Miguel; ningún reporte afirma
+probado lo que él no confirmó.
 
-Fallas pulidas ahora:
+## Qué trae hoy, por sprint
 
-1. Anti Burn-in OLED: Live2D shift 3px cada 60s + auto-brightness 60% tras 5min idle + Modo Siesta (solo farol).
-2. Safe Launcher: Si crashea 3 veces en 1min -> desactiva HOME y vuelve a Moto Launcher. Vol + Power 5s = kill.
-3. Sensores:
-   - Proximidad: si <2cm + oscuridad -> bloquea toques, modo bolsillo.
-   - Luz: <10 lux -> modo noche, Dulcinea manda a dormir.
-   - Giroscopio: detecta base (quieto horizontal) vs mano (vertical) -> cambia pose.
-   - Acelerómetro: shake -> Mist "me mareas".
-4. Cámara trasera: Solo on-demand "Mira lo que veo", no siempre prendida.
-5. Batería: WorkManager, no foreground eterno. Perceptor se apaga en Doze.
+- **Sprint 0 — cimientos:** launcher HOME, permisos, rotación, ajustes,
+  modo seguro tras 3 cierres en 1 minuto.
+- **Sprint 1 — avatar vivo:** 5 gestos (respirando, escuchando,
+  pensando, contestando, guardando, durmiendo) con avatar vectorial e
+  ilustraciones por personaje y gesto, con respaldo vectorial si la
+  imagen falta.
+- **Sprint 2 — identidad cara+voz:** registro con consentimiento y
+  mayoría de edad, solo embeddings cifrados (nunca fotos ni audios),
+  sesión de dueño que caduca, modo invitado que no ve ni guarda nada
+  del libro, y medición para calibrar umbrales sin abrir sesión.
+  Regla dura: fail-closed, dueño solo con cara **y** voz sobre umbral.
+- **Sprint 3 — conversación local:** entrada de texto siempre
+  disponible, voz a texto Vosk en español (escucha solo al tocar, el
+  audio nunca se guarda), doble prompt con el Maestro inamovible sobre
+  la personalidad, y Qwen3 local con llama.cpp oficial (streaming,
+  cancelación, carga perezosa). Sin modelo, responde sin simular.
+- **Personajes:** Quijote, Dulcinea y Mist con ilustraciones góticas
+  anime de los 90 (5 expresiones cada uno) y Numi con sus
+  ilustraciones; selector real en Sprint 6, hoy el toque largo recorre
+  los 4 como gancho de prueba.
+- **Sigue:** Sprint 4 (Catalejo: buscar solo si la memoria dice «no
+  sé»), Sprint 5 (el Libro.md: diario y consolidación) y Sprint 6
+  (launcher completo y selector). Spec: `IDEA-LIBRO-MD-V2.md`.
 
-Instrucción para instalar modelo: Pon qwen3-0.6b-q4_k_m.gguf en /sdcard/Download y la app al iniciar lo mueve a files/.
+## Índice de documentos y decisiones
 
-Agentes actualizados: AgentePersonalidad ahora usa prompt con frases coléricas + personalidad + contexto Room.
+- [`MAPA.md`](MAPA.md) — estado vigente, fila de fusión, reportes y
+  notas de revisión. Empieza aquí.
+- [`IDEA-LIBRO-MD-V2.md`](IDEA-LIBRO-MD-V2.md) — spec consolidada del
+  producto y sus sprints.
+- [`LICENCIAS-MODELOS.md`](LICENCIAS-MODELOS.md) — licencias,
+  atribución y hashes de cada modelo y del motor, con los huecos
+  honestos de procedencia.
+- [`MOTOR-LLAMA-CPP.md`](MOTOR-LLAMA-CPP.md) — guía del motor Qwen:
+  descarga, build nativo, copia al teléfono y fallos comunes.
+- [`SPRINT-0-SLICES.md`](SPRINT-0-SLICES.md),
+  [`SPRINT-1-GESTOS.md`](SPRINT-1-GESTOS.md),
+  [`SPRINT-2-RECONOCIMIENTO.md`](SPRINT-2-RECONOCIMIENTO.md),
+  [`SPRINT-3-QWEN-VOSK-TEXTO.md`](SPRINT-3-QWEN-VOSK-TEXTO.md) — qué se
+  hizo en cada sprint y por qué.
+- [`INVESTIGACION-MODELOS-CARA-VOZ.md`](INVESTIGACION-MODELOS-CARA-VOZ.md)
+  y [`INTEGRACION-MODELOS-CARA-VOZ.md`](INTEGRACION-MODELOS-CARA-VOZ.md)
+  — por qué SFace + WeSpeaker y cómo quedaron integrados.
+
+## Reglas que no se rompen
+
+- Rama + PR, nunca directo a `main`; Miguel fusiona y prueba en su PC
+  y su POCO.
+- Nunca inventar recuerdos: sin libro no hay respuesta personal.
+- Embeddings solamente, en el dispositivo, con consentimiento
+  explícito; reconocimiento solo al despertar, nunca ambiental.
+- Sin material con copyright de terceros como producto: modelos y
+  librerías con licencia verificada y atribución en
+  `LICENCIAS-MODELOS.md`; los hallazgos de marca/copyright y la
+  propuesta de licencia del repo están en el reporte 2026-12-14 del
+  MAPA, pendientes de decisión de Miguel.
