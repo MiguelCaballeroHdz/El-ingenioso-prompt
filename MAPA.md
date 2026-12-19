@@ -28,7 +28,7 @@ primero y lo financia.
 - Spec consolidada: `IDEA-LIBRO-MD-V2.md` en la raíz del repo.
 - Sesiones: jueves 21:00, con reporte final.
 
-## Estado actual (2026-12-16)
+## Estado actual (2026-12-18)
 
 
 - **Qué hay hoy:** cadena completa en código hasta el PR #12
@@ -45,6 +45,17 @@ primero y lo financia.
   20:30 del 2026-12-16 (este PR #14, solo documentos) deja escrita
   la fila única con la disposición verificada de los PR #8 y #10
   que Saul pidió en su corrección de las 08:00 del 2026-12-16.
+  Este tramo (#15) absorbe en la cadena los 5 `webp` de Numi que
+  vivían solo en el #10, por decisión de Miguel del 2026-12-18
+  18:21 CST («termina primero los webp y después hacemos el
+  test»): el APK del #14 no se instala con Numi parcial. La
+  punta del #14 (`d356c24`) compiló en la PC de Miguel el
+  2026-12-18 (build nativo arm64, 48/48 pruebas, APK de 164 MB
+  con Quijote/Dulcinea/Mist ilustrados y Numi sin `webp`); no se
+  instaló en el POCO. La decisión de Miguel sustituye la
+  confirmación de Saul del 2026-12-17 08:00 (aterrizaje del #10
+  tras la cadena, sin slice de absorción) y queda para su
+  revisión en la siguiente entrada.
 - **Versión:** app `0.2.0-launcher` (versionCode 1), Android
   minSdk 26 / targetSdk 34, solo arm64-v8a. Modelo de lenguaje:
   Qwen3-0.6B Q8_0 oficial (639 MB, Apache-2.0), fuera de git y del
@@ -59,14 +70,17 @@ primero y lo financia.
   de copia no se ha corrido en la PC de Miguel), Dulci, Mist y Numi
   ilustradas en pantalla con todos los gestos, dictación real con
   Vosk, registro/reconocimiento real con calibración de umbrales
-  (provisionales cara 0.363 / voz 0.50), el Libro.md en flujo de
-  dueño, y el conteo de pruebas de opencode. Las pruebas contadas
-  en el barrido del 2026-12-13 fueron 48; no se re-corrieron en
-  esta revista (solo documentos, sin compilar en la VM por
-  decisión de Miguel).
+  (provisionales cara 0.363 / voz 0.50) y el Libro.md en flujo de
+  dueño. El conteo de pruebas ya corrió en la PC de Miguel el
+  2026-12-18 sobre la punta del #14: 48/48 (build nativo arm64,
+  APK de 164 MB sin los `webp` de Numi, no instalado en el POCO).
+  El rebuild sobre la punta de este tramo (#15) y los gates en el
+  POCO quedan pendientes; en esta revista no se compiló en la VM
+  (decisión de Miguel).
 - **Fila de fusión única vigente (ninguna otra manda):**
-  #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14
-  (este PR de orden, solo documentos). El #1 y el #2 ya se
+  #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15
+  (este tramo: los 5 `webp` de Numi absorbidos del #10, más
+  documentos). El #1 y el #2 ya se
   fusionaron el 2026-12-15. Disposición de los PR contra `main`
   fuera de la cadena, verificada en los árboles el 2026-12-16:
   - **#8 absorbido por completo en el #9: no fusionarlo.**
@@ -74,20 +88,20 @@ primero y lo financia.
     `8ea5d48`) son idénticos en `personaje/numi` (#8) y en
     `personaje/numi-registro` (#9), y el #9 suma el registro en
     código. Cierre con nota para Miguel/Saul; no se cierra solo.
-  - **#10 absorbido en código, no en assets: aterriza al final.**
-    El cableado de las ilustraciones y su prueba viajan en el
-    #11, pero los 5 `webp` de Numi (`feliz`, `hablando`,
-    `parpadeo`, `pensando`, `reposo`) solo viven en
-    `personaje/numi-ilustraciones` (#10): el árbol de la cadena
-    (#11→#14) no los trae. Por eso el #10 se fusiona a `main`
-    **después** de la cadena, como aterrizaje de assets (solo
-    suma esos 5 archivos); cerrarlo sin fusionar dejaría a Numi
-    sin ilustraciones. Si Saul/Miguel prefieren absorber los
-    assets dentro de la cadena, es un slice propio y el #10 se
-    cierra con nota tras ese slice.
-- **Siguiente gate:** opencode corre las pruebas con conteo, el
-  script de Qwen y los gates de uso en el POCO; Saul revisa la
-  cadena; Miguel fusiona en orden. Detalle en «Siguiente paso».
+  - **#10 absorbido por completo en el #15: no fusionarlo.**
+    El cableado de las ilustraciones viaja en el #11 y los 5
+    `webp` de Numi (`feliz`, `hablando`, `parpadeo`, `pensando`,
+    `reposo`) entraron a la cadena en este tramo con los mismos
+    blobs que en `personaje/numi-ilustraciones` (#10):
+    `a900c1c`, `f8a9fa8`, `ef9b227`, `edcbb7c` y `9369169`,
+    verificados en vivo el 2026-12-18. El #10 queda superseded
+    como vehículo; su cierre con nota queda para Miguel/Saul
+    tras la fusión de la cadena.
+- **Siguiente gate:** opencode recompila sobre la punta del #15
+  (Numi completa, sin mezclar el #10 en local), corre las
+  pruebas con conteo, instala en el POCO, empuja Qwen y corre
+  los gates de uso; Saul revisa la cadena; Miguel fusiona en
+  orden. Detalle en «Siguiente paso».
 
 ### Historial de estado (entradas fechadas; la fila vigente es la de arriba)
 
@@ -230,24 +244,25 @@ primero y lo financia.
 Un solo siguiente paso, en este orden:
 
 1. **opencode en la PC de Miguel:** bajar la punta de la cadena
-   (PR #14; el código es el de la punta #12, #13/#14 son solo
-   documentos), mezclar en local las ilustraciones del PR #10
-   conservando este MAPA (sin subir la mezcla), correr las
+   (PR #15; el código es el de la punta #12, #13/#14 son solo
+   documentos y el #15 suma los `webp` de Numi ya en la
+   cadena: no hay que mezclar el #10 en local), correr las
    pruebas unitarias con conteo exacto, compilar el debug e
    instalar en el POCO X7 Pro.
 2. **Qwen:** correr `scripts/empujar-qwen-al-poco.ps1` con el POCO
    conectado y sacar la primera respuesta real por texto con su
    tiempo; de paso Vosk en español mexicano, invitado sin libro,
    calor y memoria.
-3. **Gates de uso:** Dulci, Mist y Numi ilustradas en pantalla con
-   toque largo, gestos restantes (reposo/parpadeo, pensando, feliz
+3. **Gates de uso:** los 4 personajes ilustrados en pantalla con
+   toque largo (Quijote, Dulci, Mist y Numi ya con sus `webp` en
+   la cadena), gestos restantes (reposo/parpadeo, pensando, feliz
    al guardar, durmiendo) y respiración; identidad en invitado y,
    cuando toque, registro y medición de calibración.
-4. **Saul revisa** la cadena y este PR de orden en su siguiente
+4. **Saul revisa** la cadena y este tramo en su siguiente
    entrada (08:00 / 14:00 / 20:00 America/Mexico_City).
-5. **Miguel fusiona** en la fila única de arriba (#3 → #14),
-   después el #10 a `main` como aterrizaje de assets, y el
-   cierre del #8 con nota (absorbido por el #9).
+5. **Miguel fusiona** en la fila única de arriba (#3 → #15) y
+   después el cierre con nota del #8 (absorbido por el #9) y
+   del #10 (absorbido por el #15).
 
 Después de la fusión sigue el Sprint 4 (Catalejo + clima/tráfico)
 según `IDEA-LIBRO-MD-V2.md` §14, y la calibración fail-closed de
@@ -262,11 +277,11 @@ umbrales cara/voz con muestras reales antes de fijarlos.
 - PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
   `72f714f`); revisar y fusionar en la fila única vigente de
   «Estado actual» (#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 →
-  #13 → #14; después el #10 a `main` solo assets; cierre del #8
-  con nota). Cierre con nota de los PR superseded/absorbidos
-  (#8 aquí) es de Miguel/Saul. Aterrizaje de los `webp` del #10:
-  fusión al final (recomendado) o slice de absorción en la
-  cadena, a confirmar por Saul en su revisión de las 08:00.
+  #13 → #14 → #15; cierre con nota del #8 y del #10, absorbidos
+  por el #9 y el #15). Cierre con nota de los PR
+  superseded/absorbidos es de Miguel/Saul. Los `webp` del #10 ya
+  viven en la cadena (tramo #15, decisión de Miguel del
+  2026-12-18): no queda aterrizaje de assets pendiente.
 - Calibrar umbrales cara/voz con los puntajes del POCO y anotarlos
   aquí con datos y margen antes de fijarlos; sin calibrar, los
   provisionales (0.363/0.50) no son garantía.
@@ -1020,6 +1035,60 @@ Formato de cada reporte:
   2026-12-13). Lo probado en el POCO sigue siendo lo del
   2026-12-13 asentado en «Estado actual». Siguiente paso para
   Saul (08:00): revisar la fila única y la disposición #8/#10.
+
+### 2026-12-18 — segundo agente (Takamura) — webp de Numi en la cadena (tramo #15)
+
+- Hecho: Miguel decidió el 2026-12-18 18:21 CST no instalar el
+  APK del #14 con Numi parcial («termina primero los webp y
+  después hacemos el test»). Este tramo (#15), apilado sobre el
+  #14, absorbe en la cadena los 5 `webp` de Numi del PR #10
+  (`feliz`, `hablando`, `parpadeo`, `pensando`, `reposo` en
+  `app/src/main/assets/personajes/numi/`), sin tocar código: el
+  cableado del #11 ya espera `personajes/<id>/<expresion>.webp`
+  con esos nombres exactos (`expresionAvatar` en
+  `AvatarView.kt`). Los `webp` entraron por fusión de la rama
+  del #10 en la rama del tramo (actualización de rama del PR),
+  conservando los blobs originales; candado puesto antes del
+  trabajo de cierre en este MAPA y retirado en este cierre.
+  Estado fechado y fila única extendidos al #15 en MAPA y
+  README; se refleja además el estado real del #14 asentado
+  por Saul el 2026-12-18 (compiló 48/48 en la PC de Miguel,
+  APK de 164 MB sin `webp` de Numi, no instalado en el POCO).
+- Correcciones y decisiones atendidas: decisión de Miguel del
+  2026-12-18 18:21 CST (absorber los `webp` en la cadena antes
+  del test). Sustituye la confirmación de Saul del 2026-12-17
+  08:00 (aterrizaje del #10 tras la cadena sin slice de
+  absorción) porque Miguel decide producto; queda asentada
+  para la revisión de Saul en su siguiente entrada. El propio
+  MAPA ya contemplaba el slice de absorción si Miguel lo
+  prefería.
+- Verificado (y cómo): PR #10 leído en vivo (solo suma los 5
+  `webp`, rama `personaje/numi-ilustraciones`, cabeza
+  `8a81e89`); árbol `personajes/numi/` en la punta del #14
+  (solo `personality.json` y `voice.json`) y en la rama del
+  #10 (los 5 `webp` con tamaños y blobs); código del #11 leído
+  en la punta del #14 (`AvatarView.kt` abre
+  `personajes/<id>/<expresion>.webp`; expresiones `pensando`,
+  `hablando`, `feliz`, `parpadeo`, `reposo`: coinciden con los
+  archivos del #10, sin renombres ni código nuevo). Tras la
+  fusión de rama, el PR #15 quedó limpio contra su base (la
+  rama del #14, `d356c24`) con diff de solo los 5 `webp`, y
+  los blobs en la punta del tramo son idénticos a los del #10
+  (`a900c1c`, `f8a9fa8`, `ef9b227`, `edcbb7c`, `9369169`).
+  Sin candado vigente de otro agente al arrancar.
+- Pendiente: rebuild sobre la punta del #15 en la PC de Miguel
+  (pruebas con conteo, instalar en el POCO, empujar Qwen,
+  primera respuesta real y gates de los 4 personajes, Numi ya
+  ilustrada); revisión de Saul de este tramo; fusión en orden
+  #3 → #15 por Miguel tras los gates; cierre con nota del #8 y
+  del #10; decisiones ya asentadas (LICENSE del repo, renombre
+  `gateboxlauncher`, parecido Dulci/Mist, descripción del repo).
+- No probado: nada en la PC ni en el POCO de Miguel en este
+  tramo; no se compiló en la VM (decisión de Miguel). El APK
+  del #14 compiló 48/48 en su PC el 2026-12-18 pero no se
+  instaló en el POCO; el rebuild del #15 es el que produce la
+  evidencia del gate. Siguiente paso para Saul: revisar este
+  tramo y la fila única hasta el #15.
 
 ## Notas de revisión
 
