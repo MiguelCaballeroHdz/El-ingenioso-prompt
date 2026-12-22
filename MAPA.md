@@ -30,6 +30,8 @@ primero y lo financia.
 
 ## Estado actual (2026-12-21)
 
+EN CURSO: revisión del tramo #17 (identidad en el prompt) — segundo agente — 2026-12-22
+
 - **Qué hay hoy:** cadena completa en código hasta el PR #12
   (Sprints 0-3, identidad cara+voz SFace+WeSpeaker, motor Qwen con
   llama.cpp oficial, Numi registrada y avatares ilustrados góticos de
