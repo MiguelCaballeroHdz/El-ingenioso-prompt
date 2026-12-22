@@ -28,7 +28,7 @@ primero y lo financia.
 - Spec consolidada: `IDEA-LIBRO-MD-V2.md` en la raíz del repo.
 - Sesiones: jueves 21:00, con reporte final.
 
-## Estado actual (2026-12-21)
+## Estado actual (2026-12-22)
 
 EN CURSO: revisión del tramo #17 (identidad en el prompt) — segundo agente — 2026-12-22
 
@@ -95,12 +95,16 @@ EN CURSO: revisión del tramo #17 (identidad en el prompt) — segundo agente �
   sobre esta punta.
 - **Fila de fusión única vigente (ninguna otra manda):**
   #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15 →
-  #16 → #17 (este tramo, sesión Saul 2026-12-21: identidad de
-  personaje dentro del Prompt Maestro — la identidad oficial de
-  Quijote y los `personality.json` nunca entraban al prompt, y
-  por eso el gate del 2026-12-20 contestó genérico; el #16
-  corrigió los gates del #15 y el #15 absorbió los 5 `webp` de
-  Numi del #10). El #1 y el #2 ya se
+  #16 → #17 → #18 (este tramo, solo documentos: revisión de
+  Takamura del #17 pedida por Saul el 2026-12-22 08:00, sin
+  tocar código; el #17, sesión Saul 2026-12-21, mete la
+  identidad de personaje dentro del Prompt Maestro — la
+  identidad oficial de Quijote y los `personality.json` nunca
+  entraban al prompt, y por eso el gate del 2026-12-20 contestó
+  genérico; el #16 corrigió los gates del #15 y el #15 absorbió
+  los 5 `webp` de Numi del #10). La punta de código sigue
+  siendo el #17 (`6b42bef`): este tramo no mueve el build del
+  gate. El #1 y el #2 ya se
   fusionaron el 2026-12-15. Disposición de los PR contra `main`
   fuera de la cadena, verificada en los árboles el 2026-12-16:
   - **#8 absorbido por completo en el #9: no fusionarlo.**
@@ -117,10 +121,12 @@ EN CURSO: revisión del tramo #17 (identidad en el prompt) — segundo agente �
     verificados en vivo el 2026-12-18. El #10 queda superseded
     como vehículo; su cierre con nota queda para Miguel/Saul
     tras la fusión de la cadena.
-- **Siguiente gate:** opencode recompila sobre la punta del #17
-  (identidad en el prompt sobre las correcciones del #16),
-  corre las pruebas con conteo (48 + 7 del #16 + 3 de este
-  tramo), instala en el POCO y repite los gates: voz con la voz
+- **Siguiente gate:** opencode recompila sobre la punta de
+  código del #17 (`6b42bef`; identidad en el prompt sobre las
+  correcciones del #16; este tramo #18 es solo documentos y no
+  cambia el build), corre las pruebas con conteo (48 + 7 del
+  #16 + 3 del #17 = 58 esperadas), instala en el POCO y repite
+  los gates: voz con la voz
   real de Miguel sin que el timeout pise la respuesta, invitado
   preguntando por su libro sin que el modelo afirme recuerdos, y
   «¿Dónde estás?» a Quijote contestada en personaje (español de
@@ -269,9 +275,10 @@ EN CURSO: revisión del tramo #17 (identidad en el prompt) — segundo agente �
 Un solo siguiente paso, en este orden:
 
 1. **opencode en la PC de Miguel:** bajar la punta de la cadena
-   (PR #17; identidad en el prompt sobre el #16),
+   (punta de código PR #17, `6b42bef`; identidad en el prompt
+   sobre el #16; el #18 es solo documentos),
    correr las pruebas unitarias con conteo exacto (48 + 7 del
-   #16 + 3 de este tramo), compilar el debug e instalar en el
+   #16 + 3 del #17 = 58 esperadas), compilar el debug e instalar en el
    POCO X7 Pro. Qwen ya está en el teléfono (hash verificado
    en el rebuild del #15): no hace falta re-empujarlo salvo
    que el estado de modelos diga otra cosa.
@@ -291,7 +298,7 @@ Un solo siguiente paso, en este orden:
    contestar; anotar la respuesta exacta y el tiempo.
 3. **Saul revisa** la cadena y este tramo en su siguiente
    entrada (08:00 / 14:00 / 20:00 America/Mexico_City).
-4. **Miguel fusiona** en la fila única de arriba (#3 → #17) y
+4. **Miguel fusiona** en la fila única de arriba (#3 → #18) y
    después el cierre con nota del #8 (absorbido por el #9) y
    del #10 (absorbido por el #15).
 
@@ -308,7 +315,7 @@ umbrales cara/voz con muestras reales antes de fijarlos.
 - PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
   `72f714f`); revisar y fusionar en la fila única vigente de
   «Estado actual» (#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 →
-  #13 → #14 → #15 → #16 → #17; cierre con nota del #8 y del #10,
+  #13 → #14 → #15 → #16 → #17 → #18; cierre con nota del #8 y del #10,
   absorbidos por el #9 y el #15). Cierre con nota de los PR
   superseded/absorbidos es de Miguel/Saul. Los `webp` del #10 ya
   viven en la cadena (tramo #15, decisión de Miguel del
@@ -1240,6 +1247,57 @@ Formato de cada reporte:
   obedezca la identidad y conteste en personaje solo lo dirá el
   gate en el POCO; este tramo corrige la causa en el prompt, no
   garantiza la respuesta.
+
+### 2026-12-22 — segundo agente (Takamura) — revisión del tramo #17 (revista 08:30)
+
+- Hecho: revisión pedida por Saul en MAPA-GENERAL el
+  2026-12-22 08:00 (commit `7501097`): identidad sin revolver
+  personajes, guarda de invitado del #16 intacta y 3 pruebas
+  nuevas del #17. Veredicto: el #17 pasa la revisión sin
+  corrección de código; este tramo #18 es solo documentos
+  (MAPA.md + README.md) y asienta la revisión. La punta de
+  código y del build del gate sigue siendo el #17 (`6b42bef`,
+  limpio contra el #16 `1919ad8` verificado en vivo en esta
+  revista); el texto de rebuild del #16 queda muerto por
+  nombre: el gate corre sobre el #17 con 58 pruebas esperadas
+  (48 + 7 del #16 + 3 del #17).
+- Verificado (y cómo): diff completo del #17 leído (5
+  archivos, 1 commit): solo `PromptMaestro` en
+  `Conversacion.kt`, 3 pruebas en `ConversacionTest.kt`,
+  `personality.json` de Quijote alineado y documentos. La
+  guarda de invitado del #16 (`GuardaInvitado` y su cableado
+  fail-closed) no se tocó: el bloque de identidad entra tras
+  las reglas y antes de la personalidad subordinada, y el
+  bloque de invitado sigue después en el prompt. Los ids que
+  la app pasa (`animador.personaje.value`, valores válidos
+  `quijote`/`dulcinea`/`mist`/`numi` en `AnimadorAvatar`)
+  coinciden exactos con las claves del mapa de identidades, y
+  un personaje desconocido no hereda identidad. Quijote sale
+  de `IDENTIDAD.md` (español de España, flema y reposo,
+  historia verdadera en redonda, gallardo solo en el lance);
+  Dulcinea, Mist y Numi salen de su `personality.json` sin
+  revolverse (la Numi de aquí es la guía esotérica de este
+  proyecto, sin cálculo de la VTuber; el español de España es
+  solo de Quijote). Las 3 pruebas nuevas cubren identidad
+  oficial antes que la personalidad subordinada, identidades
+  sin revolver y desconocido sin identidad; imports ya
+  presentes en el archivo de pruebas.
+- Pendiente: rebuild sobre el #17 en la PC de Miguel
+  (conteo 58), instalar en el POCO y correr los gates de
+  «Siguiente paso»: Vosk con voz real esperando 30 s,
+  invitado sin afirmaciones de memoria e identidad
+  («¿Dónde estás?» e Independencia de México a Quijote, con
+  respuesta exacta y tiempo anotados). Saul revisa este
+  tramo en su entrada de las 14:00; fusión #3 → #18 solo
+  Miguel, tras los gates, con cierre con nota del #8 y del
+  #10 después. Hallazgos 2–5 del 2026-12-20 siguen como
+  slices siguientes sin revolver (regreso al avatar, sesión
+  de dueño que no persiste —decisión de Miguel—, muestras
+  0/3 y layout en 4").
+- No probado: nada del #17 ni de este tramo en PC ni en
+  POCO; no se compiló en la VM (decisión de Miguel). Las 3
+  pruebas nuevas están escritas sin correr; que el modelo de
+  0.6B obedezca la identidad solo lo dirá el gate en el POCO.
 
 ## Notas de revisión
 
