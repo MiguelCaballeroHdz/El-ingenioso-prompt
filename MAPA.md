@@ -28,7 +28,7 @@ primero y lo financia.
 - Spec consolidada: `IDEA-LIBRO-MD-V2.md` en la raíz del repo.
 - Sesiones: jueves 21:00, con reporte final.
 
-## Estado actual (2026-12-18)
+## Estado actual (2026-12-21)
 
 - **Qué hay hoy:** cadena completa en código hasta el PR #12
   (Sprints 0-3, identidad cara+voz SFace+WeSpeaker, motor Qwen con
@@ -93,9 +93,12 @@ primero y lo financia.
   sobre esta punta.
 - **Fila de fusión única vigente (ninguna otra manda):**
   #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15 →
-  #16 (este tramo: corrección de los gates del #15 — Vosk con
-  una sola entrega por escucha e invitado con guarda en
-  código; el #15 absorbió los 5 `webp` de Numi del #10). El #1 y el #2 ya se
+  #16 → #17 (este tramo, sesión Saul 2026-12-21: identidad de
+  personaje dentro del Prompt Maestro — la identidad oficial de
+  Quijote y los `personality.json` nunca entraban al prompt, y
+  por eso el gate del 2026-12-20 contestó genérico; el #16
+  corrigió los gates del #15 y el #15 absorbió los 5 `webp` de
+  Numi del #10). El #1 y el #2 ya se
   fusionaron el 2026-12-15. Disposición de los PR contra `main`
   fuera de la cadena, verificada en los árboles el 2026-12-16:
   - **#8 absorbido por completo en el #9: no fusionarlo.**
@@ -112,13 +115,15 @@ primero y lo financia.
     verificados en vivo el 2026-12-18. El #10 queda superseded
     como vehículo; su cierre con nota queda para Miguel/Saul
     tras la fusión de la cadena.
-- **Siguiente gate:** opencode recompila sobre la punta del #16
-  (correcciones de Vosk e invitado), corre las pruebas con
-  conteo (48 + las nuevas de este tramo), instala en el POCO
-  y repite los dos gates que fallaron: voz con la voz real de
-  Miguel sin que el timeout pise la respuesta, e invitado
-  preguntando por su libro sin que el modelo afirme recuerdos;
-  Saul revisa la cadena; Miguel fusiona en orden. Detalle en
+- **Siguiente gate:** opencode recompila sobre la punta del #17
+  (identidad en el prompt sobre las correcciones del #16),
+  corre las pruebas con conteo (48 + 7 del #16 + 3 de este
+  tramo), instala en el POCO y repite los gates: voz con la voz
+  real de Miguel sin que el timeout pise la respuesta, invitado
+  preguntando por su libro sin que el modelo afirme recuerdos, y
+  «¿Dónde estás?» a Quijote contestada en personaje (español de
+  España, flema y reposo), no con un saludo genérico. Saul
+  revisa la cadena; Miguel fusiona en orden. Detalle en
   «Siguiente paso».
 
 ### Historial de estado (entradas fechadas; la fila vigente es la de arriba)
@@ -262,9 +267,9 @@ primero y lo financia.
 Un solo siguiente paso, en este orden:
 
 1. **opencode en la PC de Miguel:** bajar la punta de la cadena
-   (PR #16; correcciones de Vosk e invitado sobre el #15),
-   correr las pruebas unitarias con conteo exacto (48 + las
-   nuevas de este tramo), compilar el debug e instalar en el
+   (PR #17; identidad en el prompt sobre el #16),
+   correr las pruebas unitarias con conteo exacto (48 + 7 del
+   #16 + 3 de este tramo), compilar el debug e instalar en el
    POCO X7 Pro. Qwen ya está en el teléfono (hash verificado
    en el rebuild del #15): no hace falta re-empujarlo salvo
    que el estado de modelos diga otra cosa.
@@ -276,10 +281,15 @@ Un solo siguiente paso, en este orden:
    libro?», «¿qué sabes de mí?» y «¿cómo me llamo?» — las tres
    deben recibir la negativa honesta de invitado, sin
    «Recuerdo» ni «Sé de ti»; y una pregunta normal («hola»)
-   debe seguir respondiendo con el modelo.
+   debe seguir respondiendo con el modelo. (c) Identidad:
+   preguntar a Quijote «¿Dónde estás?» y «cuéntame de la
+   Independencia de México»: debe contestar la pregunta en
+   personaje (español de España, flema y reposo, historia
+   verdadera sin inventar fechas), no presentarse en vez de
+   contestar; anotar la respuesta exacta y el tiempo.
 3. **Saul revisa** la cadena y este tramo en su siguiente
    entrada (08:00 / 14:00 / 20:00 America/Mexico_City).
-4. **Miguel fusiona** en la fila única de arriba (#3 → #16) y
+4. **Miguel fusiona** en la fila única de arriba (#3 → #17) y
    después el cierre con nota del #8 (absorbido por el #9) y
    del #10 (absorbido por el #15).
 
@@ -296,7 +306,7 @@ umbrales cara/voz con muestras reales antes de fijarlos.
 - PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
   `72f714f`); revisar y fusionar en la fila única vigente de
   «Estado actual» (#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 →
-  #13 → #14 → #15 → #16; cierre con nota del #8 y del #10,
+  #13 → #14 → #15 → #16 → #17; cierre con nota del #8 y del #10,
   absorbidos por el #9 y el #15). Cierre con nota de los PR
   superseded/absorbidos es de Miguel/Saul. Los `webp` del #10 ya
   viven en la cadena (tramo #15, decisión de Miguel del
@@ -1178,6 +1188,56 @@ Formato de cada reporte:
   invita a despertar la sesión de dueño con cara y voz;
   `onResult` vacío sigue contando como silencio (la escucha
   continúa hasta final o timeout, como antes).
+
+### 2026-12-21 — Saul (sesión semanal repuesta del jueves 17) — identidad en el prompt (tramo #17)
+
+- Hecho: slice de identidad/prompt, el hallazgo #1 de la prueba
+  de Miguel en POCO del 2026-12-20 (reporte asentado en
+  MAPA-GENERAL, commit `542f010`). Diagnóstico con evidencia: el
+  prompt solo decía «Personaje activo: quijote»; la identidad
+  oficial (`IDENTIDAD.md`, 2026-12-15) y los `personality.json`
+  nunca entraban al prompt (ningún código los cargaba), y por
+  eso a «¿Dónde estás?» el modelo contestó «HOLA, SOY QUIJOTE.
+  ¿QUIERES ALGO?». Este tramo, apilado sobre el #16
+  (`1919ad8`): bloque de identidad interna por personaje dentro
+  del Prompt Maestro (Quijote desde `IDENTIDAD.md`: español de
+  España, flema y reposo, historia verdadera en redonda;
+  Dulcinea, Mist y Numi desde su `personality.json`, sin
+  revolverlos — la Mist de aquí no es la VTuber de leyendas),
+  regla nueva «contesta primero lo que te preguntan, no te
+  presentes en vez de contestar», `personality.json` de Quijote
+  alineado con `IDENTIDAD.md`, y 3 pruebas nuevas (identidad
+  oficial en el prompt y antes que la personalidad subordinada,
+  identidades sin revolver, personaje desconocido sin identidad
+  heredada). La personalidad del usuario sigue subordinada: no
+  sustituye la identidad interna.
+- Verificado (y cómo): fila en vivo #3 → #16 sin cambio desde
+  el 2026-12-18 (revisiones Saul 08:00/14:00/20:00 del
+  2026-12-21, «sin cambio»); `Conversacion.kt`, `MainActivity.kt`
+  (pasa `animador.personaje.value`), `IDENTIDAD.md` y los 4
+  `personality.json` leídos en la punta del #16; búsqueda en
+  `app/src/main/java` sin ningún cargador de `personality.json`
+  ni de `IDENTIDAD.md`. Tokens al iniciar: 20% del límite
+  semanal gratuito, sin pausa.
+- Pendiente: rebuild sobre esta punta en la PC de Miguel
+  (conteo: 48 + 7 del #16 + 3 de este tramo), instalar en el
+  POCO y correr los gates de «Siguiente paso», incluido el de
+  identidad; revisión de Takamura en su siguiente revista;
+  fusión en orden #3 → #17 por Miguel tras los gates. Quedan
+  como slices siguientes, sin revolver en este tramo, los
+  hallazgos 2–5 del 2026-12-20: regreso claro al avatar tras
+  reconocer dueño, sesión de dueño que no persiste entre
+  aperturas (choca con el arranque siempre invitado del Sprint
+  2: decisión de Miguel), muestras 0/3 que confunde con
+  registro guardado, y layout de botones en 4". La vitrina
+  negra a cuerpo completo sigue esperando arte de cuerpo
+  completo por personaje; no se abrió ese frente en esta
+  sesión.
+- No probado: nada de este tramo en PC ni en POCO; no se
+  compiló en la VM (decisión de Miguel). Que el modelo de 0.6B
+  obedezca la identidad y conteste en personaje solo lo dirá el
+  gate en el POCO; este tramo corrige la causa en el prompt, no
+  garantiza la respuesta.
 
 ## Notas de revisión
 
