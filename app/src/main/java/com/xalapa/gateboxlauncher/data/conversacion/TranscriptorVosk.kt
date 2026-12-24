@@ -1,6 +1,7 @@
 package com.xalapa.gateboxlauncher.data.conversacion
 
 import android.content.Context
+import com.xalapa.gateboxlauncher.domain.conversacion.ControlEscuchaVoz
 import com.xalapa.gateboxlauncher.domain.conversacion.ParserVosk
 import org.vosk.Model
 import org.vosk.Recognizer
@@ -29,6 +30,9 @@ class TranscriptorVosk(context: Context) {
     private var servicio: SpeechService? = null
     private var reconocedor: Recognizer? = null
     private var cargando = false
+    // Una sola entrega por escucha: el primer final con texto detiene el
+    // servicio y ningún timeout/final tardío sobrescribe la respuesta.
+    private val control = ControlEscuchaVoz()
 
     fun modeloEnAssets(): Boolean = try {
         appContext.assets.list(RUTA_ASSETS)?.isNotEmpty() == true
@@ -51,6 +55,7 @@ class TranscriptorVosk(context: Context) {
         alFinal: (String) -> Unit,
         alError: (String) -> Unit
     ): Boolean {
+        control.reiniciar()
         if (!modeloEnAssets()) {
             alError(motivoNoDisponible())
             return false
@@ -96,28 +101,39 @@ class TranscriptorVosk(context: Context) {
             servicio = srv
             val ok = srv.startListening(object : RecognitionListener {
                 override fun onPartialResult(hypothesis: String) {
+                    if (control.entregado) return
                     val parcial = ParserVosk.textoParcial(hypothesis)
                     if (parcial.isNotBlank()) alParcial(parcial)
                 }
 
                 override fun onResult(hypothesis: String) {
-                    val texto = ParserVosk.textoFinal(hypothesis)
-                    if (texto.isNotBlank()) alFinal(texto)
+                    // Frase cerrada: detener la escucha de inmediato para
+                    // que el timeout de 30 s no pise la respuesta.
+                    val entrega = control.alResultado(ParserVosk.textoFinal(hypothesis))
+                    if (entrega != null) {
+                        detener()
+                        alFinal(entrega)
+                    }
                 }
 
                 override fun onFinalResult(hypothesis: String) {
+                    val entrega = control.alFinal(ParserVosk.textoFinal(hypothesis))
                     detener()
-                    alFinal(ParserVosk.textoFinal(hypothesis))
+                    if (entrega != null) alFinal(entrega)
                 }
 
                 override fun onError(exception: Exception) {
+                    val reportar = control.alError()
                     detener()
-                    alError("La voz a texto falló: ${exception.message ?: "error desconocido"}. Escríbeme por texto.")
+                    if (reportar) {
+                        alError("La voz a texto falló: ${exception.message ?: "error desconocido"}. Escríbeme por texto.")
+                    }
                 }
 
                 override fun onTimeout() {
+                    val entrega = control.alTimeout()
                     detener()
-                    alFinal("")
+                    if (entrega != null) alFinal(entrega)
                 }
             }, TIEMPO_LIMITE_MS)
             if (!ok) {
