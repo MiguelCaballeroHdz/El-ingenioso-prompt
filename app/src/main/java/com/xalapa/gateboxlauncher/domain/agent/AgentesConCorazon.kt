@@ -61,12 +61,22 @@ interface AgenteAnimador { fun cambiar(e: Estado); fun setPersonaje(p: String); 
 
 class Orquestador(
     val perceptor: AgentePerceptor, val memoria: AgenteMemoria, val personalidad: AgentePersonalidad,
-    val buscador: AgenteBuscador, val revisor: AgenteRevisor, val aprobador: AgenteAprobador, val animador: AgenteAnimador
+    val buscador: AgenteBuscador, val revisor: AgenteRevisor, val aprobador: AgenteAprobador, val animador: AgenteAnimador,
+    // Sprint 2: la sesión de identidad decide si se toca el Maestro.
+    // Sin sesión (null) se trata como invitado: nunca fallar abierto.
+    val sesion: com.xalapa.gateboxlauncher.domain.identidad.SesionIdentidad? = null
 ) {
     // El Rey - único que habla con UI, orquesta flujo SDD
     suspend fun orquestar(pregunta: String, personajeActivo: String): String {
         val percepcion = perceptor.percibir()
-        val ctx = memoria.contexto(percepcion.personaId)
+        // Sprint 2 (V2 §8): invitado y menores no ven el Maestro ni
+        // guardan nada. Sin modo dueño vigente ni siquiera se le pide
+        // contexto a la memoria: se platica con contexto vacío.
+        val ctx = if (sesion?.puedeVerMaestro() == true) {
+            memoria.contexto(percepcion.personaId)
+        } else {
+            emptyList()
+        }
         var resp = personalidad.razonar(pregunta, ctx, personajeActivo)
         if(!revisor.revisar(resp)) { resp = buscador.buscar(pregunta) }
         if(!aprobador.aprobar(resp, personajeActivo)) { resp = personalidad.razonar(pregunta, ctx, personajeActivo) }

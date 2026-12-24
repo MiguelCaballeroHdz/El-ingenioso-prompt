@@ -37,18 +37,31 @@ primero y lo financia.
   `sprint-1-gestos`): AnimadorAvatar real, AvatarView vectorial (respira
   2 s, parpadea ~3,5 s), 6 tests. Sin modelo Live2D `.moc3` ni SDK
   todavía; licencia Live2D por verificar antes de publicar/comercializar.
+- Sprint 2 reconocimiento cara+voz hecho en rama `sprint-2-reconocimiento`
+  (PR apilado sobre PR #2): política fail-closed, registro con
+  consentimiento y mayoría de edad, almacén cifrado, calidad de cara
+  (ML Kit) y voz (PCM), sesión dueño que caduca, modo invitado que no
+  toca el Maestro y pantalla de identidad. **Sin modelo de embeddings
+  todavía**: sin modelo la app vive en modo invitado y lo dice; no se
+  simula reconocimiento. Detalle en `SPRINT-2-RECONOCIMIENTO.md`.
 - Avatares en pausa: primero código.
 
 ## Siguiente paso
 
-**Sprint 2: reconocimiento de cara+voz**, con modo invitado y regla de
-nunca fallar abierto (sin reconocimiento no hay acceso al Maestro; menores
-nunca se registran).
+Elegir modelo de embeddings cara+voz con licencia comercial verificada
+y calibrar umbrales en el POCO (cierra el reconocimiento real del
+Sprint 2). Después, **Sprint 3: Qwen 0.6B + Vosk + entrada de texto**
+siempre disponible (V2 §14).
 
 ## Pendientes de Miguel
 
-- Build de PR #1 y PR #2 en su PC y prueba de gestos tocando el avatar.
-- Revisar y fusionar PR #1 y luego PR #2 (en ese orden, van apilados).
+- Build de PR #1, PR #2 y el PR del Sprint 2 en su PC; prueba de gestos
+  tocando el avatar y de la pantalla Identidad en su POCO (debe vivir en
+  modo invitado y decir por qué, sin fingir reconocimiento).
+- PR #1 y PR #2 ya fusionados por Miguel el 2026-12-15 (main
+  `72f714f`); sigue este PR (#3) en la fila, re-resuelto contra esa
+  main en la revista 20:30 del 2026-12-15.
+- Decidir con el agente principal el modelo de embeddings cara+voz.
 - Revisar el borrador de personalidad Quijote.
 
 ## Reglas propias del proyecto
@@ -106,7 +119,35 @@ Formato de cada reporte:
 - No probado:
 ```
 
-(Sin reportes todavía. El primer agente que trabaje aquí deja el suyo.)
+### 2026-12-11 — segundo agente (Takamura)
+- Hecho: Sprint 2 reconocimiento cara+voz con modo invitado en rama
+  `sprint-2-reconocimiento`, apilada sobre `sprint-1-gestos` (PR #2).
+  Política fail-closed (dueño solo con cara Y voz sobre umbral),
+  registro con consentimiento expreso y declaración de mayoría de edad
+  (menores nunca se registran), 3+3 muestras consistentes, centroides
+  cifrados AES-GCM con llave del Android Keystore y borrado completo,
+  puertas de calidad de cara (ML Kit real) y voz (captura AudioRecord +
+  análisis PCM, solo en memoria), sesión dueño de 5 minutos con arranque
+  siempre invitado, Orquestador que no pide contexto a la memoria sin
+  sesión dueño, pantalla de identidad y modo visible en el launcher.
+  Extractores de embeddings enchufables (cara TFLite en
+  `assets/modelos/cara_embedding.tflite`); sin modelo en el repo, la app
+  queda en modo invitado y lo dice: no se simula reconocimiento.
+  Corrección del resumen previo: el Sprint 2 no era "empaquetado y
+  modelo"; según este MAPA y el V2 §14 es reconocimiento cara+voz.
+- Verificado (y cómo): tests unitarios puros de identidad y calidad
+  compilados y corridos en la VM del segundo agente con kotlinc + JUnit:
+  17 tests, OK. XML de strings validado como bien formado.
+- Pendiente: modelo de embeddings cara+voz con licencia verificada y
+  calibración de umbrales (decisión Miguel / agente principal); build y
+  fusión en orden PR #1 → PR #2 → PR Sprint 2.
+- No probado: compilación de la app (sin SDK en la VM), nada en la PC ni
+  en el POCO de Miguel (cámara, micrófono, ML Kit, Keystore, pantalla),
+  y reconocimiento real de una persona (imposible sin modelo).
+- Decisiones para revisión: umbrales conservadores 0.75/0.75 sin
+  calibrar; cara Y voz obligatorias y contexto sin voto; sesión dueño
+  de 5 minutos; foto por miniatura de la cámara del sistema hasta que
+  exista modelo y captura frontal guiada.
 
 ## Notas de revisión
 
@@ -124,3 +165,21 @@ Formato de cada nota:
 ```
 
 (Sin notas todavía.)
+
+### 2026-12-15 — segundo agente (Takamura) — re-resolución contra main (revista 20:30)
+- Hecho: Miguel fusionó el PR #1 y el PR #2 el 2026-12-15 y `main`
+  quedó en `72f714f`, con `IDENTIDAD.md` oficial (biblia de personaje,
+  voz es-ES, historia verdadera en redonda; decisión de Miguel) y la
+  nota de revisión de Saul del 2026-12-14 integrados desde `main`.
+  Este PR (#3) quedó sucio contra esa `main` por choque en `MAPA.md`
+  (ambas ramas lo agregaron con contenido distinto). Re-resuelto:
+  `main` integrada en esta rama y `MAPA.md` resuelto conservando la
+  versión del Sprint 2 (superset de la de `main`: mismo tronco, estado
+  y reporte del Sprint 2 encima), sin tocar código del Sprint 2.
+- Verificado (y cómo): simulación local de fusión de `main` en esta
+  rama (único conflicto: `MAPA.md`) y de esta rama re-resuelta en
+  cada rama superior de la cadena (#4→#13), todas limpias; PR leído
+  en vivo tras los empujes. Nada compilado en esta revista.
+- Pendiente: modelo de embeddings y calibración (como ya decía este
+  MAPA); fusión en orden por Miguel tras los gates.
+- No probado: nada en la PC ni en el POCO de Miguel en esta revista.

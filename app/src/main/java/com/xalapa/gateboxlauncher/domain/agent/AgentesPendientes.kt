@@ -7,13 +7,9 @@ package com.xalapa.gateboxlauncher.domain.agent
  * con el sprint que lo implementa de verdad. No hay datos falsos ni comportamiento
  * simulado: si algo los llama por error, la app falla con ruido, no miente en silencio.
  * Sprint 1: el Animador ya es real (AnimadorAvatar) y sale de esta lista.
+ * Sprint 2: el Perceptor ya es real (PerceptorIdentidad, cara+voz con
+ * modo invitado) y también sale de esta lista.
  */
-object PerceptorPendiente : AgentePerceptor {
-    override val corazon: Corazon = CorazonPerceptor
-    override suspend fun percibir(): Percepcion =
-        throw UnsupportedOperationException("Perceptor real: Sprint 2 (reconocimiento de caras)")
-}
-
 object MemoriaPendiente : AgenteMemoria {
     override val corazon: Corazon = CorazonMemoria
     override suspend fun guardar(patron: String): Unit =
