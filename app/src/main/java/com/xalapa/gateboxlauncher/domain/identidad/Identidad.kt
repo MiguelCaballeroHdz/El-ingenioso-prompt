@@ -18,12 +18,16 @@ import kotlin.math.sqrt
  * - La sesión de dueño caduca: el reconocimiento vale solo en la sesión
  *   despierta en la que se hizo (V2 §8, nada ambiental).
  *
- * DECISIÓN ANOTADA PARA REVISIÓN (segundo agente, 2026-12-11): los
- * umbrales 0.75/0.75 son conservadores a propósito porque todavía no hay
- * modelo de embeddings en el repo contra el que calibrar. Cuando exista
- * modelo real, se calibran con muestras reales en el POCO de Miguel y se
- * ajustan aquí, en un solo lugar. Bajarlos sin calibrar sería fallar
- * abierto.
+ * UMBRALES PROVISIONALES (integración SFace+WeSpeaker, 2026-12-11):
+ * los 0.75/0.75 del Sprint 2 NO se heredan; cada modelo tiene su escala.
+ * Cara: 0.363 es el umbral coseno oficial de SFace (OpenCV). Voz: 0.50,
+ * por encima del punto de igual error reportado para WeSpeaker (~0.34)
+ * y en el rango de los ejemplos de sherpa-onnx (0.5–0.6): conservador a
+ * propósito. Ninguno está calibrado con la cara/voz de Miguel en su
+ * POCO: hasta calibrar con muestras reales (dueño e impostores adultos
+ * con consentimiento, solo puntajes), estos números son punto de
+ * partida, no garantía. La pantalla de Identidad muestra los puntajes
+ * para calibrar; bajar umbrales sin datos sería fallar abierto.
  */
 enum class ModoAcceso { DUENO, INVITADO }
 
@@ -104,12 +108,19 @@ data class ResultadoReconocimiento(
 }
 
 object PoliticaIdentidad {
-    const val UMBRAL_CARA = 0.75f
-    const val UMBRAL_VOZ = 0.75f
+    /** Coseno oficial SFace (OpenCV), provisional hasta calibrar en el POCO. */
+    const val UMBRAL_CARA = 0.363f
+    /** Provisional conservador WeSpeaker, hasta calibrar en el POCO. */
+    const val UMBRAL_VOZ = 0.50f
     /** Mínimo de muestras por señal para registrar (V2 §8: varias muestras). */
     const val MUESTRAS_MINIMAS = 3
-    /** Las muestras del registro deben parecerse entre sí al menos esto. */
-    const val CONSISTENCIA_MINIMA = 0.60f
+    /**
+     * Las muestras del registro deben parecerse entre sí al menos esto,
+     * por señal y por encima de su umbral de reconocimiento: registrar
+     * dos personas mezcladas no debe pasar. Provisional, como los umbrales.
+     */
+    const val CONSISTENCIA_MINIMA_CARA = 0.50f
+    const val CONSISTENCIA_MINIMA_VOZ = 0.60f
     /** La sesión de dueño caduca a los 5 minutos sin re-reconocer. */
     const val DURACION_SESION_MS = 5 * 60 * 1000L
 
@@ -135,7 +146,9 @@ object PoliticaIdentidad {
             ?: return ResultadoRegistro.Error(MotivoIdentidad.MUESTRA_INVALIDA)
         val centroideVoz = centroide(muestrasVoz)
             ?: return ResultadoRegistro.Error(MotivoIdentidad.MUESTRA_INVALIDA)
-        if (!esConsistente(muestrasCara) || !esConsistente(muestrasVoz)) {
+        if (!esConsistente(muestrasCara, CONSISTENCIA_MINIMA_CARA) ||
+            !esConsistente(muestrasVoz, CONSISTENCIA_MINIMA_VOZ)
+        ) {
             return ResultadoRegistro.Error(MotivoIdentidad.MUESTRAS_INCONSISTENTES)
         }
         return ResultadoRegistro.Exito(
@@ -185,10 +198,10 @@ object PoliticaIdentidad {
         return Embedding(suma).normalizado()
     }
 
-    private fun esConsistente(muestras: List<Embedding>): Boolean {
+    private fun esConsistente(muestras: List<Embedding>, minima: Float): Boolean {
         for (i in muestras.indices) {
             for (j in i + 1 until muestras.size) {
-                if (similitudCoseno(muestras[i], muestras[j]) < CONSISTENCIA_MINIMA) return false
+                if (similitudCoseno(muestras[i], muestras[j]) < minima) return false
             }
         }
         return true
