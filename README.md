@@ -14,15 +14,16 @@ La Biblioteca MD Pública es su librería semilla (memoria inicial de
 cultura general). Es el proyecto de largo plazo de Miguel; FotoVenta
 factura primero y lo financia.
 
-## Estado actual (2026-12-15)
+## Estado actual (2026-12-16)
 
 - **Estado hoy:** código completo en cadena de PRs hasta el #12
   (Sprints 0-3, identidad SFace+WeSpeaker, motor Qwen con llama.cpp
-  oficial, Numi y avatares ilustrados góticos), más el PR #13 de orden
-  y documentación. **PR #1 y PR #2 ya fusionados por Miguel el
-  2026-12-15** (`main` en `72f714f`); el resto de la cadena sigue
-  abierto y re-resuelto contra esa `main` (revista 20:30 del
-  2026-12-15). La identidad oficial vigente es `IDENTIDAD.md` en
+  oficial, Numi y avatares ilustrados góticos), más los PR #13 y
+  #14 de orden y documentación. **PR #1 y PR #2 ya fusionados por
+  Miguel el 2026-12-15** (`main` en `72f714f`); el resto de la
+  cadena sigue abierto y re-resuelto contra esa `main` (revista
+  20:30 del 2026-12-15), con la fila única y la disposición de
+  los PR #8/#10 escritas el 2026-12-16. La identidad oficial vigente es `IDENTIDAD.md` en
   `main`: biblia de personaje, voz es-ES e historia verdadera contada
   en redonda; si otro documento la contradice, manda `IDENTIDAD.md`.
 - **Versión:** app `0.2.0-launcher` (versionCode 1), Android minSdk 26 /
@@ -50,12 +51,14 @@ factura primero y lo financia.
 
 ### Fila de fusión única vigente
 
-#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13, con el #10
-(ilustraciones de Numi) a `main` al final y el #8 cerrándose sin
-fusionarse aparte al fusionar (absorbido por el #9). El #1 y el #2 ya
-se fusionaron el 2026-12-15. Ninguna otra fila manda; las menciones
-históricas en los documentos de sprint son historial, no la fila
-vigente.
+#3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14. Después, el
+#10 a `main` como aterrizaje de assets: el cableado de las
+ilustraciones de Numi viaja en el #11, pero los 5 `webp` solo
+viven en el #10. El #8 no se fusiona: quedó absorbido por completo
+en el #9 (mismos `personality.json`/`voice.json`, verificado por
+blob) y se cierra con nota. El #1 y el #2 ya se fusionaron el
+2026-12-15. Ninguna otra fila manda; las menciones históricas en
+los documentos de sprint son historial, no la fila vigente.
 
 ## Cómo correr y probar (honesto)
 
@@ -64,9 +67,10 @@ Requisitos: PC con Android Studio (SDK 34, NDK 26.1.10909125, CMake
 X7 Pro). El repo aún no trae el jar del wrapper de Gradle: se genera
 en la PC antes del primer build.
 
-1. Bajar la punta de la cadena (PR #12) y, para ver a Numi ilustrada,
-   mezclar en local las ilustraciones del PR #10 conservando el MAPA,
-   sin subir la mezcla.
+1. Bajar la punta de la cadena (PR #14; el código es el del #12) y,
+   para ver a Numi ilustrada antes de fusionar el #10, mezclar en
+   local las ilustraciones del PR #10 conservando el MAPA, sin
+   subir la mezcla.
 2. Descargar los pesos fuera de git con hash verificado:
    `scripts/descargar-modelos.ps1` (SFace, WeSpeaker, Vosk, Qwen) y
    `scripts/descargar-llama-cpp.ps1` (motor, tag fijado).
