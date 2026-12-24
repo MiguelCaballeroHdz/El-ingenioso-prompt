@@ -14,7 +14,7 @@ La Biblioteca MD Pública es su librería semilla (memoria inicial de
 cultura general). Es el proyecto de largo plazo de Miguel; FotoVenta
 factura primero y lo financia.
 
-## Estado actual (2026-12-18)
+## Estado actual (2026-12-21)
 
 - **Estado hoy:** código completo en cadena de PRs hasta el #12
   (Sprints 0-3, identidad SFace+WeSpeaker, motor Qwen con llama.cpp
@@ -24,7 +24,12 @@ factura primero y lo financia.
   2026-12-18), y el #16, que corrige los dos gates que
   fallaron en el rebuild del #15 (Vosk sobrescribía la
   respuesta tras su timeout; el modelo afirmaba recuerdos
-  como invitado). **PR #1 y PR #2 ya fusionados por
+  como invitado), y el #17 (sesión Saul 2026-12-21), que mete
+  la identidad de cada personaje en el Prompt Maestro: hasta
+  aquí el prompt solo decía «Personaje activo: quijote» y la
+  identidad oficial nunca llegaba al modelo, por eso el gate
+  del 2026-12-20 contestó genérico a «¿Dónde estás?». **PR #1
+  y PR #2 ya fusionados por
   Miguel el 2026-12-15** (`main` en `72f714f`); el resto de la
   cadena sigue abierto y re-resuelto contra esa `main` (revista
   20:30 del 2026-12-15), con la fila única y la disposición de
@@ -32,7 +37,7 @@ factura primero y lo financia.
   2026-12-18. El rebuild del #15 corrió el 2026-12-18 en la
   PC/POCO de Miguel: 48/48, Qwen empujado con hash idéntico y
   primera respuesta real en 8.11 s; el test de las
-  correcciones va sobre la punta del #16. La identidad oficial vigente es `IDENTIDAD.md` en
+  correcciones va sobre la punta del #17. La identidad oficial vigente es `IDENTIDAD.md` en
   `main`: biblia de personaje, voz es-ES e historia verdadera contada
   en redonda; si otro documento la contradice, manda `IDENTIDAD.md`.
 - **Versión:** app `0.2.0-launcher` (versionCode 1), Android minSdk 26 /
@@ -52,16 +57,17 @@ factura primero y lo financia.
   pisaba la respuesta; frases TTS mal transcritas) y el
   invitado (el modelo afirmó recuerdos): el #16 los corrige
   en código, sin probar aún en el POCO.
-- **No probado todavía:** las correcciones del #16 en PC/POCO,
+- **No probado todavía:** las correcciones del #16 y la
+  identidad en el prompt del #17 en PC/POCO,
   dictación con voz humana real, reconocimiento real con
   umbrales calibrados (provisionales cara 0.363 / voz 0.50) y
   el Libro.md en flujo de dueño.
 - **Siguiente paso:** opencode recompila sobre la punta del
-  #16, corre pruebas con conteo (48 + las nuevas), instala y
-  repite los dos gates que fallaron (voz real esperando 30 s
-  tras la respuesta; invitado preguntando por su libro),
-  revisión de Saul y fusión en orden por Miguel. Detalle en
-  el MAPA.
+  #17, corre pruebas con conteo (48 + 7 del #16 + 3 del #17),
+  instala y repite los gates (voz real esperando 30 s tras la
+  respuesta; invitado preguntando por su libro; «¿Dónde estás?»
+  a Quijote contestada en personaje), revisión de Takamura y
+  fusión en orden por Miguel. Detalle en el MAPA.
 - **Mapa del proyecto:** [`MAPA.md`](MAPA.md) — estado, fila de fusión,
   reportes de sesión y notas de revisión. Si este README y el MAPA
   difieren, manda el MAPA.
@@ -69,7 +75,7 @@ factura primero y lo financia.
 ### Fila de fusión única vigente
 
 #3 → #4 → #5 → #6 → #7 → #9 → #11 → #12 → #13 → #14 → #15 →
-#16. El #10
+#16 → #17. El #10
 no se fusiona: el cableado de las ilustraciones de Numi viaja en
 el #11 y sus 5 `webp` entraron a la cadena en el #15 con los
 mismos blobs (verificado en vivo el 2026-12-18); se cierra con
@@ -86,8 +92,9 @@ Requisitos: PC con Android Studio (SDK 34, NDK 26.1.10909125, CMake
 X7 Pro). El repo aún no trae el jar del wrapper de Gradle: se genera
 en la PC antes del primer build.
 
-1. Bajar la punta de la cadena (PR #16; el código es el del #12
-   más las correcciones de Vosk e invitado del #16, y los
+1. Bajar la punta de la cadena (PR #17; el código es el del #12
+   más las correcciones de Vosk e invitado del #16 y la
+   identidad en el prompt del #17, y los
    `webp` de Numi ya viajan en la cadena: no hay que mezclar
    el #10 en local).
 2. Descargar los pesos fuera de git con hash verificado:

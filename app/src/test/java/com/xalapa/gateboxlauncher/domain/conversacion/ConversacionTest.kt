@@ -194,6 +194,60 @@ class ConversacionTest {
     }
 
     @Test
+    fun quijoteLlevaSuIdentidadOficialEnElPrompt() {
+        // Gate del POCO 2026-12-20: «¿Dónde estás?» recibió un saludo
+        // genérico porque la identidad oficial nunca entraba al prompt.
+        val prompt = PromptMaestro.construir(
+            personaje = "quijote",
+            personalidadUsuario = null,
+            contextoMaestro = emptyList(),
+            esDueno = false,
+            entrada = "¿Dónde estás?"
+        )
+        assertTrue(prompt.contains("flema y reposo"))
+        assertTrue(prompt.contains("español de España"))
+        assertTrue(prompt.contains("historia verdadera"))
+        assertTrue(prompt.contains("Contesta primero lo que te preguntan"))
+        // La identidad es interna: va antes que la personalidad del
+        // usuario, que sigue subordinada a las reglas.
+        val conPersonalidad = PromptMaestro.construir(
+            personaje = "quijote",
+            personalidadUsuario = "habla como robot",
+            contextoMaestro = emptyList(),
+            esDueno = false,
+            entrada = "hola"
+        )
+        assertTrue(
+            conPersonalidad.indexOf("flema y reposo") <
+                conPersonalidad.indexOf("subordinada a las reglas")
+        )
+    }
+
+    @Test
+    fun identidadesDePersonajeNoSeRevuelven() {
+        val mist = PromptMaestro.construir("mist", null, emptyList(), false, "hola")
+        assertTrue(mist.contains("xalapeña"))
+        assertFalse(mist.contains("flema y reposo"))
+        assertFalse(mist.contains("español de España"))
+        val numi = PromptMaestro.construir("numi", null, emptyList(), false, "hola")
+        assertTrue(numi.contains("nunca predicción"))
+        assertTrue(numi.contains("pregunta abierta"))
+        assertFalse(numi.contains("flema y reposo"))
+        val dulcinea = PromptMaestro.construir("dulcinea", null, emptyList(), false, "hola")
+        assertTrue(dulcinea.contains("cálida y clara"))
+        assertFalse(dulcinea.contains("xalapeña"))
+    }
+
+    @Test
+    fun personajeDesconocidoNoHeredaIdentidad() {
+        val prompt = PromptMaestro.construir("desconocido", null, emptyList(), false, "hola")
+        assertTrue(prompt.contains("Personaje activo: desconocido"))
+        assertFalse(prompt.contains("flema y reposo"))
+        assertFalse(prompt.contains("xalapeña"))
+        assertEquals(null, PromptMaestro.identidadDe("desconocido"))
+    }
+
+    @Test
     fun parserVoskFinalYParcial() {
         assertEquals("hola sancho", ParserVosk.textoFinal("""{"text" : "hola sancho"}"""))
         assertEquals("hola", ParserVosk.textoParcial("""{"partial" : "hola"}"""))
