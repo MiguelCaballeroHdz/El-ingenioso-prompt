@@ -29,25 +29,35 @@ class MotorNoDisponibleException(motivo: String) : Exception(motivo)
 
 /**
  * Motor de lenguaje local enchufable (Qwen3-0.6B GGUF vía llama.cpp).
- * La implementación nativa llega con la decisión de runtime anotada en
- * SPRINT-3-QWEN-VOSK-TEXTO.md; mientras tanto [MotorPendienteDecision]
- * responde honesto sin simular.
+ * Miguel eligió el 2026-12-11 la opción 1: llama.cpp oficial integrado
+ * por nosotros (data/conversacion/MotorQwenLlama). [MotorPendienteDecision]
+ * queda como motor honesto para pruebas y para builds sin nativo.
  */
 interface MotorLenguaje {
     fun estado(): EstadoMotorLenguaje
     /** Genera texto a partir del prompt completo ya armado. Lanza
-     *  [MotorNoDisponibleException] si el motor no puede correr. */
-    suspend fun generar(prompt: String, maxTokens: Int): String
+     *  [MotorNoDisponibleException] si el motor no puede correr.
+     *  [alParcial] recibe el texto crudo acumulado conforme nace
+     *  (streaming); quien lo muestra debe limpiarlo y revisarlo igual
+     *  que la respuesta final. */
+    suspend fun generar(
+        prompt: String,
+        maxTokens: Int,
+        alParcial: (String) -> Unit = {}
+    ): String
 }
 
 /** Motor honesto mientras no hay runtime nativo decidido/integrado. */
 object MotorPendienteDecision : MotorLenguaje {
     const val MOTIVO =
-        "El modelo local Qwen aún no tiene motor activo en esta versión " +
-            "(decisión de runtime pendiente, ver SPRINT-3-QWEN-VOSK-TEXTO.md)."
+        "El modelo local Qwen no está activo en esta versión o falta " +
+            "su archivo en el teléfono (ver MOTOR-LLAMA-CPP.md)."
     override fun estado(): EstadoMotorLenguaje = EstadoMotorLenguaje(false, MOTIVO)
-    override suspend fun generar(prompt: String, maxTokens: Int): String =
-        throw MotorNoDisponibleException(MOTIVO)
+    override suspend fun generar(
+        prompt: String,
+        maxTokens: Int,
+        alParcial: (String) -> Unit
+    ): String = throw MotorNoDisponibleException(MOTIVO)
 }
 
 /**
@@ -160,7 +170,11 @@ class Conversador(
     private val proveedorContexto: suspend () -> List<String> = { emptyList() },
     private val personalidadUsuario: () -> String? = { null }
 ) {
-    suspend fun responder(entrada: EntradaUsuario, personaje: String): ResultadoConversacion {
+    suspend fun responder(
+        entrada: EntradaUsuario,
+        personaje: String,
+        alParcial: (String) -> Unit = {}
+    ): ResultadoConversacion {
         val esDueno = sesion?.puedeVerMaestro() == true
         val texto = entrada.texto.trim()
         if (texto.isBlank()) {
@@ -194,7 +208,14 @@ class Conversador(
             )
         }
         val cruda = try {
-            motor.generar(prompt, PromptMaestro.MAX_TOKENS_RESPUESTA)
+            motor.generar(prompt, PromptMaestro.MAX_TOKENS_RESPUESTA) { crudoParcial ->
+                // El parcial pasa por la misma limpieza y revisor que el
+                // final: nada de fugas del prompt ni a media respuesta.
+                val parcial = PromptMaestro.limpiarRespuesta(crudoParcial)
+                if (parcial.isNotBlank() && RevisorRespuesta.revisar(parcial)) {
+                    alParcial(parcial)
+                }
+            }
         } catch (e: Exception) {
             return ResultadoConversacion(
                 respuesta = respuestaSinMotor(entrada.origen, esDueno),
@@ -224,8 +245,9 @@ class Conversador(
         } else {
             "Hablo contigo como invitado: no veo tu libro ni guardo nada."
         }
-        return "$recibido, pero mi modelo local todavía no está activo en " +
-            "esta versión, así que no te invento una respuesta. $identidad"
+        return "$recibido, pero mi modelo local no pudo responder " +
+            "(${motor.estado().motivo}), así que no te invento una " +
+            "respuesta. $identidad"
     }
 }
 
