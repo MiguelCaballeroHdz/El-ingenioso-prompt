@@ -12,6 +12,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.Face
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.google.mlkit.vision.face.FaceLandmark
@@ -77,7 +78,11 @@ class DetectorCaraMlKit {
      * al sujeto, así que el mapeo es directo.
      */
     suspend fun analizar(foto: Bitmap): AnalisisCara {
-        val rostros = suspendCancellableCoroutine { continuacion ->
+        // Tipo explícito (quinto fallo de primer build, 2026-12-13):
+        // sin él, el compilador no infiere el retorno entre la lista
+        // de rostros del éxito y la lista vacía del fallo, y rostro y
+        // sus landmarks quedan sin tipo.
+        val rostros: List<Face> = suspendCancellableCoroutine { continuacion ->
             detector.process(InputImage.fromBitmap(foto, 0))
                 .addOnSuccessListener { continuacion.resume(it) }
                 .addOnFailureListener { continuacion.resume(emptyList()) }

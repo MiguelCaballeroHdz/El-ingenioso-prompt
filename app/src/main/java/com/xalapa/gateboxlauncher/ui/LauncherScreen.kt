@@ -64,6 +64,7 @@ fun LauncherScreen(
     onEnviarTexto: () -> Unit,
     onHablar: () -> Unit,
     onAvatarClick: () -> Unit,
+    onAvatarLongClick: () -> Unit = {},
     onIdentidad: () -> Unit,
     onAjustes: () -> Unit,
     onSalir: () -> Unit,
@@ -114,6 +115,7 @@ fun LauncherScreen(
                         estado = estadoAvatar,
                         personaje = personaje,
                         onClick = onAvatarClick,
+                        onLongClick = onAvatarLongClick,
                         modifier = Modifier.size(200.dp)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -123,6 +125,10 @@ fun LauncherScreen(
                     )
                     Text(
                         stringResource(R.string.gesto_toca_avatar),
+                        color = Color.White
+                    )
+                    Text(
+                        stringResource(R.string.gesto_manten_avatar),
                         color = Color.White
                     )
                 }

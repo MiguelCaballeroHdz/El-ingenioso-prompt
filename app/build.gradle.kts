@@ -27,6 +27,19 @@ android {
         }
     }
     buildFeatures { compose = true }; composeOptions { kotlinCompilerExtensionVersion = "1.5.4" }
+    // Tercer fallo del primer build (2026-12-13, opencode en la PC de
+    // Miguel): sin target fijado, javac compilaba a 1.8 y Kotlin/kapt
+    // al JDK 17 de la maquina, y kaptGenerateStubsDebugKotlin tronaba
+    // por incompatibilidad de target JVM. Ambos quedan en 17, el JDK
+    // que AGP 8.2 ya exige para correr. Arreglo de raiz en el repo,
+    // sin banderas especiales.
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
     // Modelos ONNX sin comprimir: el extractor verifica el tamaño exacto
     // del asset con openFd y ONNX Runtime lee los bytes tal cual.
     androidResources { noCompress += "onnx" }

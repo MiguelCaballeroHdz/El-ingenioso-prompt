@@ -69,6 +69,20 @@ class AnimadorAvatarTest {
     }
 
     @Test
+    fun `siguientePersonaje recorre los 4 y vuelve a quijote`() {
+        val a = animador()
+        assertEquals("quijote", a.personaje.value)
+        a.siguientePersonaje()
+        assertEquals("dulcinea", a.personaje.value)
+        a.siguientePersonaje()
+        assertEquals("mist", a.personaje.value)
+        a.siguientePersonaje()
+        assertEquals("numi", a.personaje.value)
+        a.siguientePersonaje()
+        assertEquals("quijote", a.personaje.value)
+    }
+
+    @Test
     fun `GUARDANDO vuelve solo a IDLE tras su duracion`() {
         val a = animador()
         a.cambiar(Estado.GUARDANDO)

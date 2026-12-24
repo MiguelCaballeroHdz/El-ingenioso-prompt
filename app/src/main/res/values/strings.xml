@@ -23,6 +23,7 @@
     <!-- Sprint 1: gestos del avatar (V2 §5). Tocar el avatar recorre los gestos. -->
     <string name="gesto_actual">Gesto: %1$s</string>
     <string name="gesto_toca_avatar">Toca el avatar para probar el siguiente gesto</string>
+    <string name="gesto_manten_avatar">Mantén presionado el avatar para cambiar de personaje (prueba)</string>
     <string name="gesto_idle">Respirando</string>
     <string name="gesto_escuchando">Escuchando</string>
     <string name="gesto_guardando">Guardando</string>
